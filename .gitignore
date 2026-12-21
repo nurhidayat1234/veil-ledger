@@ -1,0 +1,23 @@
+# secrets — never commit keys
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.secrets/
+
+# node
+node_modules/
+
+# foundry
+out/
+cache/
+broadcast/
+
+# build artifacts
+artifacts/
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/

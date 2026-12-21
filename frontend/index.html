@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeilLedger — Confidential Payroll for BNB Chain teams</title>
+<meta name="description" content="Confidential payroll & invoice escrow powered by Zama FHEVM. Salaries stay encrypted on-chain; only the employee, employer and a granted auditor can decrypt.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+
+<header class="nav">
+  <div class="brand"><span class="veil-mark" aria-hidden="true"></span> Veil<span class="accent">Ledger</span></div>
+  <nav class="nav-links">
+    <a href="#demo">Live demo</a><a href="#privacy">Privacy model</a><a href="#architecture">Architecture</a>
+  </nav>
+  <span class="badge badge-track">Zama FHEVM track</span>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">BNB Privacy Hackathon · Confidential Onchain Finance</p>
+    <h1>Payroll your whole company<br>can verify. <span class="grad">Nobody can read.</span></h1>
+    <p class="sub">Built for <strong>Indonesian remote workers and freelancers paid by foreign clients</strong> on BNB Chain.
+      Salary + THR/bonus are encrypted under <strong>Zama FHEVM</strong> (<code>euint64</code>) — because a visible salary
+      makes you a target: scams, social pressure, coworkers comparing pay. Reveal it only when <em>you</em> choose:
+      one-click proof of income for a bank mortgage (KPR) or tax report (NPWP), without exposing your whole history.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#demo">Try the demo</a>
+      <a class="btn btn-ghost" href="#privacy">How privacy works</a>
+    </div>
+    <div class="hero-stats">
+      <div><strong>euint64</strong><span>encrypted salary type</span></div>
+      <div><strong>0</strong><span>plaintext amounts on-chain</span></div>
+      <div><strong>4</strong><span>points of view below</span></div>
+      <div><strong>BSC testnet · 97</strong><span>FHEVM + registry, one chain</span></div>
+    </div>
+  </section>
+
+  <section id="demo" class="panel demo">
+    <div class="demo-head">
+      <div>
+        <h2>🇮🇩 Tim Remote Jakarta × 🇸🇬 Klien Singapura</h2>
+        <p class="muted">Scenario: a Jakarta remote team paid in USDT by a Singapore client — December payroll + THR/bonus,
+          batch <span id="batchLabel" class="mono">VL-2027-01</span>. Same on-chain batch, five different eyes.
+          Switch perspective — the data never changes, only decryption rights do.</p>
+      </div>
+      <button id="newBatchBtn" class="btn btn-primary">＋ Create new batch</button>
+    </div>
+
+    <div class="views" role="tablist" aria-label="Perspective">
+      <button class="view-tab is-active" data-view="public" role="tab">🌐 Publik</button>
+      <button class="view-tab" data-view="coworker" role="tab">👀 Rekan Kerja</button>
+      <button class="view-tab" data-view="employer" role="tab">🏢 Employer</button>
+      <button class="view-tab" data-view="employee" role="tab">👤 Employee</button>
+      <button class="view-tab" data-view="bank" role="tab">🏦 Bank / Auditor</button>
+    </div>
+
+    <div class="view-note" id="viewNote"></div>
+
+    <div class="employee-picker" id="employeePicker" hidden>
+      <label for="employeeSelect">You are:</label>
+      <select id="employeeSelect"></select>
+    </div>
+    <div class="auditor-bar" id="auditorBar" hidden>
+      <span id="auditorStatus"></span>
+      <button id="proofBtn" class="btn btn-small">👤 Employee: share proof of income (1 klik — KPR / pajak)</button>
+      <button id="grantBtn" class="btn btn-small">🏢 Employer: grant auditor this batch only</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Employee</th><th>Role · Jakarta (remote)</th><th>Salary (USDT/mo)</th><th>THR / Bonus</th><th>Encrypted handle <span class="sim-tag">simulated</span></th><th>Claim</th></tr></thead>
+        <tbody id="payrollBody"></tbody>
+        <tfoot><tr><td colspan="2">Batch total (salary + THR) — computed homomorphically, never decrypted by the contract</td>
+          <td id="totalCell" class="mono" colspan="2"></td><td id="totalHandle" class="mono dim"></td><td></td></tr></tfoot>
+      </table>
+    </div>
+
+    <div class="fhe-viz" id="fheViz" aria-live="polite">
+      <h3>FHE computation <span class="sim-tag">local simulation of the FHEVM flow</span></h3>
+      <div class="fhe-flow" id="fheFlow"></div>
+      <p class="muted small">In production these steps run in <code>ConfidentialPayroll.sol</code> on Zama Protocol, BNB Smart Chain testnet:
+        <code>FHE.fromExternal()</code> verifies each client-encrypted amount + input proof, <code>FHE.add()</code>
+        accumulates balances and the batch total on ciphertexts, and the ACL (<code>FHE.allow</code>) decides who may decrypt.</p>
+    </div>
+
+    <div class="commit-box">
+      <div>
+        <h3>Batch commitment <span class="real-tag">real SHA-256 · WebCrypto</span></h3>
+        <p class="muted small">Hash of the canonical payroll list. This is the <code>commitmentRoot</code> anchored in
+          <code>VeilLedgerRegistry</code> on BSC — it proves the batch contents without revealing them.
+          Change any salary and the commitment changes.</p>
+      </div>
+      <code class="mono hash" id="commitmentHash">computing…</code>
+      <div class="commit-meta mono" id="commitMeta"></div>
+    </div>
+  </section>
+
+  <section id="unique" class="panel">
+    <h2>Kenapa unik — why this is not another private-transfer demo</h2>
+    <div class="grid-3">
+      <article class="card"><h3>🇮🇩 A real SEA problem</h3><ul>
+        <li>Remote/freelance income from foreign clients is growing across Indonesia &amp; SEA</li>
+        <li>Visible on-chain salary = scam target + social tax + coworker friction</li>
+        <li>THR/bonus is culturally specific compensation generic demos ignore</li></ul></article>
+      <article class="card"><h3>🔐 Confidentiality is essential</h3><ul>
+        <li>Not a memecoin, not a mixer skin: amounts are FHE ciphertexts (<code>euint64</code>)</li>
+        <li>Contract computes totals on ciphertexts — <code>FHE.add</code>, never plaintext</li>
+        <li>Remove FHE and the product stops existing</li></ul></article>
+      <article class="card"><h3>🏦 Disclosure, not just hiding</h3><ul>
+        <li>One-click proof of income for bank/KPR &amp; tax (NPWP) — own salary only</li>
+        <li>Company auditor sees one granted batch, never the whole history</li>
+        <li>Privacy you can selectively open beats privacy you must break</li></ul></article>
+    </div>
+  </section>
+
+  <section id="privacy" class="panel">
+    <h2>Privacy model — hidden from whom, verified how</h2>
+    <div class="grid-3">
+      <article class="card"><h3>🙈 Hidden</h3><ul>
+        <li>Every salary / invoice amount (FHE ciphertext only)</li>
+        <li>Who earns more than whom — no ordering leaks</li>
+        <li>Batch total, until employer/auditor decrypts it</li>
+        <li>Employee identities in the BSC registry (hashes only)</li></ul></article>
+      <article class="card"><h3>👁 Visible</h3><ul>
+        <li>That a batch exists, when, and how many people it covers</li>
+        <li>The commitment root anchoring its contents</li>
+        <li>Claim settlement status (anti double-claim hashes)</li>
+        <li>Your own salary — to you, the employer, a granted auditor</li></ul></article>
+      <article class="card"><h3>✅ Verified</h3><ul>
+        <li>Input proofs bind each ciphertext to the contract</li>
+        <li>ACL grants are per-handle, per-batch (selective disclosure)</li>
+        <li>Commitment on BSC must match the FHEVM batch</li>
+        <li>Each claim hash can settle exactly once</li></ul></article>
+    </div>
+    <p class="muted small">Honest limits: FHEVM ACL grants are persistent (no revoke), batch timing/size metadata is public,
+      and amounts must fit in <code>uint64</code> base units. See <code>docs/PRIVACY_MODEL.md</code>.</p>
+  </section>
+
+  <section id="architecture" class="panel">
+    <h2>Architecture</h2>
+    <div class="arch">
+      <div class="arch-node"><strong>Employer app</strong><span>encrypts amounts client-side (Zama relayer SDK) + input proof</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node hl"><strong>ConfidentialPayroll.sol</strong><span>Zama Protocol · BSC testnet 97<br><code>euint64</code> balances, ACL, auditor grants</span></div>
+      <div class="arch-arrow">⇄</div>
+      <div class="arch-node hl2"><strong>VeilLedgerRegistry.sol</strong><span>BNB Smart Chain · testnet 97<br>commitment root + claim hashes, no amounts</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node"><strong>Employee / Auditor</strong><span>decrypt only what the ACL allows, via relayer</span></div>
+    </div>
+    <div class="real-sim">
+      <div class="card"><h3>✅ Real in this repo</h3><ul>
+        <li><code>ConfidentialPayroll.sol</code> against official <code>@fhevm/solidity@0.14.9</code> (<code>ZamaBscConfig</code> family) — compiles</li>
+        <li><code>VeilLedgerRegistry.sol</code> — 13 Foundry tests passing, BSC-testnet deploy script</li>
+        <li>SHA-256 commitments + claim hashes in this page (WebCrypto)</li></ul></div>
+      <div class="card"><h3>🧪 Simulated in this demo</h3><ul>
+        <li>Ciphertext handles &amp; the FHE flow animation (labelled in-page)</li>
+        <li>Decryption per perspective (no wallet / relayer call yet)</li>
+        <li>Sample payroll data — fictional people, fictional salaries</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>VeilLedger · BNB Privacy Hackathon · Zama FHEVM Confidential Onchain Finance track</span>
+  <span class="muted">Demo data is fictional. No real funds, no mainnet.</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

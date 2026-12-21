@@ -1,0 +1,17 @@
+{
+  "name": "veil-ledger",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VeilLedger — Confidential Payroll & Invoice Escrow for BNB Chain teams, powered by Zama FHEVM",
+  "license": "MIT",
+  "scripts": {
+    "compile:fhevm": "node scripts/compile-fhevm.js",
+    "demo": "python3 -m http.server 4173 --directory frontend"
+  },
+  "dependencies": {
+    "@fhevm/solidity": "^0.14.9"
+  },
+  "devDependencies": {
+    "solc": "^0.8.28"
+  }
+}
