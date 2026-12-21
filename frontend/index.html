@@ -16,6 +16,10 @@
     <a href="#demo">Live demo</a><a href="#privacy">Privacy model</a><a href="#architecture">Architecture</a>
   </nav>
   <span class="badge badge-track">Zama FHEVM track</span>
+  <div class="wallet-box">
+    <button id="connectBtn" class="btn btn-wallet" type="button">🔗 Connect Wallet</button>
+    <button id="disconnectBtn" class="btn btn-small btn-ghost" type="button" hidden>Disconnect</button>
+  </div>
 </header>
 
 <main>
@@ -36,6 +40,8 @@
       <div><strong>4</strong><span>points of view below</span></div>
       <div><strong>BSC testnet · 97</strong><span>FHEVM + registry, one chain</span></div>
     </div>
+    <div id="walletPanel" class="wallet-panel" aria-live="polite" hidden></div>
+    <p class="muted small wallet-hint">Connect your wallet to verify the deployed contracts on BSC testnet — read-only, no transaction, no signature.</p>
   </section>
 
   <section id="demo" class="panel demo">
@@ -154,10 +160,11 @@
       <div class="card"><h3>✅ Real in this repo</h3><ul>
         <li><code>ConfidentialPayroll.sol</code> against official <code>@fhevm/solidity@0.14.9</code> (<code>ZamaBscConfig</code> family) — compiles</li>
         <li><code>VeilLedgerRegistry.sol</code> — 13 Foundry tests passing, BSC-testnet deploy script</li>
-        <li>SHA-256 commitments + claim hashes in this page (WebCrypto)</li></ul></div>
+        <li>SHA-256 commitments + claim hashes in this page (WebCrypto)</li>
+        <li>Connect Wallet (EIP-1193) to BSC testnet: real balance + live <code>owner()</code> read from the deployed Registry</li></ul></div>
       <div class="card"><h3>🧪 Simulated in this demo</h3><ul>
         <li>Ciphertext handles &amp; the FHE flow animation (labelled in-page)</li>
-        <li>Decryption per perspective (no wallet / relayer call yet)</li>
+        <li>Decryption per perspective (wallet connect is real; relayer decrypt not wired yet)</li>
         <li>Sample payroll data — fictional people, fictional salaries</li></ul></div>
     </div>
   </section>
