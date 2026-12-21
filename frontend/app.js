@@ -17,6 +17,7 @@ let state = null;
 let view = "public";
 let meIndex = 0;
 let walletAccount = null;
+let currentChainId = null; // last known wallet chain, e.g. "0x61" = BSC testnet
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toLocaleString("en-US");
@@ -65,7 +66,7 @@ async function newBatch() {
 let verifiedAddress = null;
 let verifiedAt = null;
 const ownershipVerified = () =>
-  !!verifiedAddress && !!walletAccount
+  !!verifiedAddress && !!walletAccount && currentChainId === "0x61"
   && verifiedAddress.toLowerCase() === walletAccount.toLowerCase();
 
 function canSee(i) {
@@ -213,19 +214,71 @@ function setWalletUI() {
   }
 }
 
+// Explicit network switch button (header + wallet panel). Always visible:
+// before connecting it asks for the account first; on BSC testnet it shows
+// the confirmed state; on any other network it stands out as the fix.
+function updateNetworkUI() {
+  const btn = $("switchBtn");
+  if (!btn) return;
+  const onBsc = currentChainId === BSC_TESTNET.chainId;
+  btn.textContent = onBsc ? "BSC Testnet ✓" : "🔀 Switch to BSC Testnet";
+  btn.classList.toggle("is-on", onBsc);
+  btn.classList.toggle("needs-switch", !!walletAccount && !!currentChainId && !onBsc);
+  btn.disabled = onBsc;
+  btn.title = onBsc
+    ? "Your wallet is on BNB Smart Chain Testnet (chain 97)"
+    : "Switch your wallet to BNB Smart Chain Testnet (chain 97)";
+}
+
+function noWalletPanel() {
+  walletPanel("<h3>No wallet found</h3><p>This demo connects to a browser wallet on BSC testnet. "
+    + "Please install <a href='https://metamask.io/download/' target='_blank' rel='noopener'>MetaMask</a> "
+    + "(official site), then reload this page and click Connect Wallet again.</p>", true);
+}
+
 async function ensureBscTestnet(eth) {
   const chainId = await eth.request({ method: "eth_chainId" });
+  currentChainId = chainId;
+  updateNetworkUI();
   if (chainId === BSC_TESTNET.chainId) return true;
   try {
     await eth.request({ method: "wallet_switchEthereumChain",
       params: [{ chainId: BSC_TESTNET.chainId }] });
-    return true;
   } catch (e) {
-    if (e && e.code === 4902) { // chain not added yet
+    if (e && e.code === 4902) { // chain not added yet — add it (wallet then switches)
       await eth.request({ method: "wallet_addEthereumChain", params: [BSC_TESTNET] });
-      return true;
+    } else {
+      throw e;
     }
-    throw e;
+  }
+  currentChainId = await eth.request({ method: "eth_chainId" });
+  updateNetworkUI();
+  return currentChainId === BSC_TESTNET.chainId;
+}
+
+async function switchToBscTestnet() {
+  if (!window.ethereum) { noWalletPanel(); return; }
+  const eth = window.ethereum;
+  try {
+    if (!walletAccount) { // switching needs an approved account first
+      const accounts = await eth.request({ method: "eth_requestAccounts" });
+      if (!accounts || !accounts.length) {
+        walletPanel("<h3>No account shared</h3><p>Your wallet did not share an account, so the "
+          + "network cannot be switched yet. Approve the connection, then click "
+          + "<strong>Switch to BSC Testnet</strong> again.</p>", true);
+        return;
+      }
+      walletAccount = accounts[0];
+      setWalletUI();
+    }
+    await ensureBscTestnet(eth);
+    await refreshWalletInfo();
+  } catch (e) {
+    updateNetworkUI();
+    walletPanel("<h3>Network switch declined</h3><p>VeilLedger runs on BNB Smart Chain Testnet (chain 97), "
+      + "and your wallet stayed on its current network — nothing was signed and no funds moved. "
+      + "Click <strong>Switch to BSC Testnet</strong> and approve the switch in your wallet to continue.</p>"
+      + "<p><button id='switchBtnPanel' class='btn btn-primary btn-small' type='button'>🔀 Switch to BSC Testnet</button></p>", true);
   }
 }
 
@@ -234,6 +287,8 @@ async function refreshWalletInfo() {
   const eth = window.ethereum;
   try {
     const chainId = await eth.request({ method: "eth_chainId" });
+    currentChainId = chainId;
+    updateNetworkUI();
     const onBsc = chainId === BSC_TESTNET.chainId;
     let balanceLine = "";
     let ownerLine = "";
@@ -256,6 +311,9 @@ async function refreshWalletInfo() {
                : "Connected, but on the wrong network (chain " + parseInt(chainId, 16) + ") — please switch to BSC Testnet (97)")
       + "</h3>"
       + "<p>👛 Account: <span class='mono'>" + walletAccount + "</span></p>"
+      + (onBsc ? "" : "<p>⚠️ <strong>Wrong network.</strong> VeilLedger contracts live on BSC Testnet (97) — "
+          + "ownership verification waits until you switch back.</p>"
+          + "<p><button id='switchBtnPanel' class='btn btn-primary btn-small' type='button'>🔀 Switch to BSC Testnet</button></p>")
       + balanceLine + ownerLine
       + "<p>Deployed contracts: <a href='" + EXPLORER + REGISTRY + "' target='_blank' rel='noopener'>VeilLedgerRegistry " + shortAddr(REGISTRY) + "</a>"
       + " · <a href='" + EXPLORER + PAYROLL + "' target='_blank' rel='noopener'>ConfidentialPayroll " + shortAddr(PAYROLL) + "</a> (testnet.bscscan.com)</p>"
@@ -273,12 +331,7 @@ async function refreshWalletInfo() {
 }
 
 async function connectWallet() {
-  if (!window.ethereum) {
-    walletPanel("<h3>No wallet found</h3><p>This demo connects to a browser wallet on BSC testnet. "
-      + "Please install <a href='https://metamask.io/download/' target='_blank' rel='noopener'>MetaMask</a> "
-      + "(official site), then reload this page and click Connect Wallet again.</p>", true);
-    return;
-  }
+  if (!window.ethereum) { noWalletPanel(); return; }
   const eth = window.ethereum;
   try {
     const accounts = await eth.request({ method: "eth_requestAccounts" });
@@ -292,8 +345,10 @@ async function connectWallet() {
     try {
       await ensureBscTestnet(eth);
     } catch (e) {
+      updateNetworkUI();
       walletPanel("<h3>Network switch declined</h3><p>VeilLedger runs on BNB Smart Chain Testnet (chain 97). "
-        + "Please approve the network switch in your wallet, or add BSC Testnet manually, then reconnect.</p>", true);
+        + "Please approve the network switch in your wallet, or add BSC Testnet manually, then reconnect.</p>"
+        + "<p><button id='switchBtnPanel' class='btn btn-primary btn-small' type='button'>🔀 Switch to BSC Testnet</button></p>", true);
       return;
     }
     await refreshWalletInfo();
@@ -324,7 +379,8 @@ function verifySectionHtml(onBsc) {
       + verifiedAddress + "</span> · " + verifiedAt
       + ". The Employee view below is unlocked for this wallet.</p>";
   }
-  if (!onBsc) return "<p>🔒 Ownership not verified yet — switch to BSC Testnet (97) first.</p>";
+  if (!onBsc) return "<p>🔒 Ownership verification is waiting — click <strong>Switch to BSC Testnet</strong> "
+    + "above and approve in your wallet, then verify.</p>";
   return "<p>🔒 Ownership not verified yet — the Employee salary view stays locked.</p>"
     + "<p><button id='verifyBtn' class='btn btn-primary btn-small' type='button'>✍️ Verify ownership (sign free message)</button></p>"
     + "<p id='verifyStatus' class='muted small'></p>";
@@ -453,8 +509,11 @@ async function verifyOwnership() {
 
 // The verify button is re-rendered inside the wallet panel — delegate clicks.
 $("walletPanel").addEventListener("click", (e) => {
-  if (e.target && e.target.id === "verifyBtn") verifyOwnership();
+  if (!e.target) return;
+  if (e.target.id === "verifyBtn") verifyOwnership();
+  if (e.target.id === "switchBtnPanel") switchToBscTestnet();
 });
+$("switchBtn").addEventListener("click", switchToBscTestnet);
 
 $("connectBtn").addEventListener("click", () => {
   if (walletAccount) refreshWalletInfo(); else connectWallet();
@@ -470,5 +529,15 @@ if (window.ethereum && window.ethereum.on) {
     if (walletAccount) refreshWalletInfo();
     else walletPanel("<h3>Wallet locked or disconnected</h3><p>Click Connect Wallet to reconnect.</p>", true);
   });
-  window.ethereum.on("chainChanged", () => { if (walletAccount) refreshWalletInfo(); });
+  window.ethereum.on("chainChanged", (chainId) => {
+    currentChainId = chainId;
+    updateNetworkUI();
+    render(); // Employee view re-locks off-testnet, reopens back on 97
+    if (walletAccount) refreshWalletInfo();
+  });
+  // Show the wallet's current network on the switch button right away,
+  // even before connecting (eth_chainId needs no account approval).
+  window.ethereum.request({ method: "eth_chainId" })
+    .then((chainId) => { currentChainId = chainId; updateNetworkUI(); })
+    .catch(() => {});
 }

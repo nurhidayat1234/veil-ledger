@@ -113,7 +113,15 @@ footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;paddin
 .fhe-step span{word-break:normal;overflow-wrap:break-word}
 
 /* Connect Wallet */
-.wallet-box{display:flex;align-items:center;gap:.5rem}
+.wallet-box{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.btn-network{background:rgba(240,185,11,.1);color:var(--bnb);border:1px solid rgba(240,185,11,.55);
+  white-space:nowrap;box-shadow:0 8px 24px rgba(240,185,11,.16)}
+.btn-network.is-on{opacity:1;background:rgba(52,211,153,.12);color:var(--green);
+  border-color:rgba(52,211,153,.5);box-shadow:none;cursor:default}
+.btn-network.needs-switch{background:linear-gradient(90deg,var(--bnb),#ffd34d);color:#14100a;border:none;
+  animation:switchPulse 1.6s ease-in-out infinite}
+@keyframes switchPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,185,11,.55)}50%{box-shadow:0 0 0 7px rgba(240,185,11,0)}}
+@media(prefers-reduced-motion:reduce){.btn-network.needs-switch{animation:none}}
 .btn-wallet{background:linear-gradient(90deg,var(--violet),var(--cyan));color:#0b0e1a;border:none;
   box-shadow:0 8px 24px rgba(139,92,246,.35);white-space:nowrap}
 .btn-wallet.is-connected{background:rgba(52,211,153,.14);color:var(--green);
