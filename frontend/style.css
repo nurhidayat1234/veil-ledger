@@ -330,3 +330,18 @@ section h2{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.12}
 .btn{font-weight:600;letter-spacing:-.01em}
 .nav-links a{font-weight:500;letter-spacing:-.01em}
 p,li,td,th{font-variant-numeric:tabular-nums}
+
+/* No visible scrollbar inside a page (still scrollable on small screens) */
+main>section.page{scrollbar-width:none;-ms-overflow-style:none}
+main>section.page::-webkit-scrollbar{display:none;width:0;height:0}
+@media(min-height:760px){
+  .hero.page{padding-top:clamp(1rem,2.5vh,2rem);padding-bottom:1rem}
+  .hero h1{font-size:clamp(2.3rem,5.2vw,3.9rem)}
+  .hero-cta{margin:1.3rem 0 .2rem}
+  .hero-stats{margin-top:1.6rem}
+  .hero-stats div{padding:1rem 1.2rem}
+}
+
+/* Overview fits one screen: mockup/trust strip live in the demo pages instead */
+.hero.page .mockup,.hero.page .trust-strip{display:none}
+.hero.page .wallet-hint{margin-top:.9rem}
