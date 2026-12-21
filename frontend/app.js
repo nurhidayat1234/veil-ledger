@@ -911,7 +911,7 @@ $("fheDecryptBtn").addEventListener("click", async () => {
 
 // ---- One page at a time: full-viewport paging, no long scroll ----
 (function paging() {
-  const labels = ["Overview", "How it works", "AI agent", "Real FHE", "Auditor", "Live demo", "Why unique", "Privacy model", "Architecture"];
+  const labels = ["Overview", "How it works", "AI agent", "Real FHE", "Auditor", "Income Passport", "Live demo", "Why unique", "Privacy model", "Architecture"];
   const pages = Array.from(document.querySelectorAll("main > section"));
   const footer = document.querySelector("footer");
   if (footer && pages.length) pages[pages.length - 1].appendChild(footer);

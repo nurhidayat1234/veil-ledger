@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261221r">
+<link rel="stylesheet" href="style.css?v=20261221s">
 </head>
 <body>
 <div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
@@ -16,7 +16,7 @@
 <header class="nav">
   <button class="brand brand-home" id="brandHome" type="button" title="Back to home" aria-label="VeilLedger home"><span class="veil-mark" aria-hidden="true"></span> Veil<span class="accent">Ledger</span></button>
   <nav class="nav-links">
-    <a href="#how">How it works</a><a href="#agent">AI agent</a><a href="#real-fhe">Real FHE</a><a href="#auditor">Auditor</a><a href="#demo">Live demo</a><a href="#privacy">Privacy</a>
+    <a href="#how">How it works</a><a href="#agent">AI agent</a><a href="#real-fhe">Real FHE</a><a href="#passport">Income Passport</a><a href="#auditor">Auditor</a><a href="#demo">Live demo</a><a href="#privacy">Privacy</a>
   </nav>
   <span class="badge badge-track">Zama FHEVM track</span>
   <div class="wallet-box">
@@ -41,13 +41,13 @@
     <div class="hero-stats">
       <div><strong>12,500,000</strong><span>sample salary encrypted &amp; user-decrypted back — exact match</span></div>
       <div><strong>0</strong><span>amounts seen by the AI payroll agent</span></div>
-      <div><strong>2</strong><span>contracts deployed on BSC Testnet</span></div>
+      <div><strong>3</strong><span>contracts deployed on BSC Testnet</span></div>
       <div><strong>Chain 97</strong><span>Zama FHEVM + registry, one chain</span></div>
     </div>
     <div class="cap-grid" aria-label="What VeilLedger can do">
       <a class="cap-card" href="#real-fhe"><strong>🔐 Encrypted salaries</strong><span>Zama FHE keeps every amount ciphertext on-chain.</span></a>
       <a class="cap-card" href="#agent"><strong>🤖 AI payroll agent</strong><span>Prepares batches and flags anomalies, sees zero amounts.</span></a>
-      <a class="cap-card" href="#auditor"><strong>🏦 One-click income proof</strong><span>Employees grant a bank read access to one salary.</span></a>
+      <a class="cap-card cap-signature" href="#passport"><strong>🛂 Income Passport — our signature</strong><span>Prove salary ≥ a mortgage threshold. The bank sees PASS/FAIL, never the amount.</span></a>
       <a class="cap-card" href="#auditor"><strong>🧾 Auditor sees totals only</strong><span>Batch totals open, individual salaries stay sealed.</span></a>
       <a class="cap-card" href="#auditor"><strong>👥 Multi-employee batches</strong><span>Encrypted totals computed over ciphertexts, proven exact.</span></a>
       <button class="cap-card" id="capVerify" type="button"><strong>👛 Wallet ownership</strong><span>Connect and sign free to unlock your salary view.</span></button>
@@ -205,6 +205,33 @@
       persistent for a handle (FHEVM has no revoke), so grants are deliberate and scoped: one batch, one viewer.</p>
   </section>
 
+<section id="passport" class="panel">
+    <p class="eyebrow">🛂 Our signature feature · proven on BSC testnet</p>
+    <h2>Income Passport: prove you earn enough.<br>Reveal nothing else.</h2>
+    <p class="section-sub">Encrypted payroll already exists. VeilLedger goes one step further: an employee
+      proves to a bank that their salary is <strong>at or above the mortgage threshold</strong> — the
+      comparison <code>FHE.ge(salary, threshold)</code> runs on the ciphertext, and the bank may decrypt
+      <strong>only the encrypted PASS/FAIL boolean</strong>. The bank never receives decryption rights
+      to the salary amount itself.</p>
+    <div class="grid-3">
+      <article class="card passport-pass"><h3>✅ PASS — threshold 10,000,000</h3><ul>
+        <li>Encrypted salary: <strong>sealed</strong> (sample 12,500,000, never shown to the bank)</li>
+        <li>Employee issues proof: <a href="https://testnet.bscscan.com/tx/0xdca90f0fc4254a1e1c29bd7d59bacc87c4be637c8e8ae925a8305eacd885ee85" target="_blank" rel="noopener">requestIncomePassport tx</a></li>
+        <li>Bank user-decrypts the boolean through the Zama relayer: <strong>true</strong></li></ul></article>
+      <article class="card"><h3>🔒 What the bank cannot do</h3><ul>
+        <li>The bank holds ACL rights to the <strong>boolean handle only</strong></li>
+        <li>The salary handle was never granted to the bank — decrypting the amount is <strong>rejected by the ACL</strong></li>
+        <li>Colleagues, other batches and the batch total stay ciphertext</li></ul></article>
+      <article class="card"><h3>🛂 How it works</h3><ul>
+        <li>Employee authorizes <a href="https://testnet.bscscan.com/address/0xc9c0495104c3c8b1b4a398fcd64cc3ec72e0a1ab" target="_blank" rel="noopener">IncomePassport.sol</a> to compute on their balance handle</li>
+        <li>Contract computes <code>FHE.ge(salary, threshold)</code> → <code>ebool</code></li>
+        <li>Only the boolean is ACL-granted to the bank; the employee chooses the threshold and the bank</li></ul></article>
+    </div>
+    <p class="muted small">Why this matters: a mortgage (KPR) application normally forces employees to hand over
+      payslips with the exact salary. Income Passport replaces the payslip with a cryptographic yes/no.
+      Sample salary and actor wallets are fictional testnet accounts.</p>
+  </section>
+
 <section id="demo" class="panel demo">
     <div class="demo-head">
       <div>
@@ -324,10 +351,11 @@
         <li>SHA-256 commitments + claim hashes in this page (WebCrypto)</li>
         <li>Connect Wallet (EIP-1193) + explicit <strong>Switch to BSC Testnet</strong> button (adds chain 97 if missing): real balance + live <code>owner()</code> read from the deployed Registry</li>
         <li>AI payroll agent: deterministic rule checks (unregistered address, unusual change band, duplicate entry, double batch) + real SHA-256 batch commitment, human approval gate</li>
+        <li>Income Passport: <code>FHE.ge(salary, threshold)</code> on ciphertext, bank decrypts only the PASS/FAIL boolean (proven on BSC testnet)</li>
         <li>Ownership verification: <code>personal_sign</code> + signer recovery via the <code>ecrecover</code> precompile — Employee view unlocks only on a match</li></ul></div>
       <div class="card"><h3>🧪 Simulated in this demo</h3><ul>
         <li>Ciphertext handles &amp; the FHE flow animation (labelled in-page)</li>
-        <li>Decryption per perspective in the switcher (real relayer encrypt + user-decrypt proven on BSC testnet, see Real FHE section; browser buttons not wired yet)</li>
+        <li>Decryption per perspective in the switcher is replayed locally for illustration (real relayer encrypt + user-decrypt proven on BSC testnet, and the Real FHE browser buttons run the same SDK live)</li>
         <li>Agent execution step (approve = ready-to-execute status only; no transaction is sent)</li>
         <li>Sample payroll data — fictional people, fictional salaries</li></ul></div>
     </div>
@@ -339,6 +367,6 @@
   <span class="muted">Demo data is fictional. No real funds, no mainnet.</span>
 </footer>
 
-<script src="app.js?v=20261221r"></script>
+<script src="app.js?v=20261221s"></script>
 </body>
 </html>

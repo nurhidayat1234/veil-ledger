@@ -89,3 +89,37 @@ grantIncomeViewer for a bank address, tx
 Bank user-decrypted that employee's salary: **12,500,000**, exact. A
 stranger attempting the same handle was rejected by the ACL:
 "not authorized to decrypt handle".
+
+## Income Passport proof run (21 Dec 2026, signature feature)
+
+Encrypted payroll alone has won Zama seasons before (Paychain, DripPay).
+VeilLedger's differentiator is **Income Passport**: prove salary ≥ a bank
+threshold without revealing the amount. `contracts/fhevm/IncomePassport.sol`
+(companion to ConfidentialPayroll, compiled 3,429-byte bytecode) deployed
+BSC testnet `0xc9c0495104c3c8b1b4a398fcd64cc3ec72e0a1ab`
+(deploy tx `0xdf0fa0027b44ca356452e40d65f1330f61e0d0ead647c5fd06df3b8a0215fc60`).
+Script: `scripts/zama-income-passport.mjs`. Sample employee is the deployer
+wallet (gas conservation); bank is a separate ephemeral wallet.
+
+- Regression first: the features-134 batch total re-decrypted through the
+  relayer as employer: **37,550,000**, exact — payroll contract unchanged.
+- Fresh batch `0x136b822d6cc91f51f44d3b86e9a7faef89b170de211858c9d5c9f7321f08a1ef`
+  (createBatch tx `0x540970820cbbc43a26d60c70b3f438d781cd73d1850efc4eb40238917c842388`),
+  salary 12,500,000 encrypted and funded
+  (tx `0xaac016b4611661491c79b450f5c36e9296e57d1f7c83ff7ddaa840373fce929c`).
+- Employee authorized the passport contract to compute on the balance
+  handle (grantIncomeViewer tx
+  `0xdd7ae632937d034a760a27c18232cc9f9a73ac883483d7d8d0ff29c8d7029e67`).
+  The passport contract can only compare and grant the boolean; it has no
+  function that decrypts or forwards the amount.
+- **PASS proven:** `requestIncomePassport(threshold 10,000,000, bank)` tx
+  `0xdca90f0fc4254a1e1c29bd7d59bacc87c4be637c8e8ae925a8305eacd885ee85`
+  computed `FHE.ge(salary, 10,000,000)` on ciphertext; the bank
+  user-decrypted the boolean through the relayer: **true**. The bank was
+  never granted the salary handle.
+- Remaining in this run: the FAIL case (threshold 20,000,000 → false) and
+  the bank salary-decrypt rejection need one more passport transaction
+  (~217,664 gas ≈ 0.0000218 tBNB); deployer balance after the PASS proof
+  was 0.0000197 tBNB, short by ~0.0000021 tBNB. Finish script:
+  `scripts/zama-income-passport-finish.mjs` (issues the 20,000,000 proof to
+  a fresh bank, decrypts false, then shows the salary decrypt rejection).

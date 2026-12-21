@@ -34,8 +34,13 @@ paid December payroll + THR/bonus in USDT by a Singapore client.
    (Zama Protocol on **BNB Smart Chain testnet, chainId 97**) as `euint64` ciphertexts.
    Plaintext never touches the chain.
 2. **Employee** decrypts only their own balance. Coworkers and the public see `••••••`.
-3. **One-click proof of income** — the employee grants a bank/tax viewer decryption rights to
-   *their own balance in one batch only* (`grantIncomeViewer`). No team salaries, no history.
+3. **🛂 Income Passport — our signature feature.** Encrypted payroll already exists; VeilLedger
+   goes further. The employee proves to a bank that their salary is **at or above the mortgage
+   threshold** without revealing the amount: `IncomePassport.sol` computes
+   `FHE.ge(salary, threshold)` on the ciphertext and ACL-grants the bank **only the encrypted
+   PASS/FAIL boolean**. The bank never receives decryption rights to the salary itself.
+   (Exact-amount disclosure via `grantIncomeViewer` remains available when a tax office truly
+   needs the number — one employee, one batch, employee-initiated.)
 4. **Company auditor** gets selective disclosure per batch (`grantAuditor`) — one batch, never
    the whole payroll history.
 5. **Public verification without exposure** — `VeilLedgerRegistry` (BSC testnet) anchors the
@@ -70,7 +75,8 @@ Usefulness, Demo and Originality.
 | Coworker | Same as public | Colleagues' salary/THR |
 | Employee | Own salary + THR | Anyone else's pay, batch total |
 | Employer | Own batch balances + total | Other employers' batches |
-| Bank / tax viewer | One employee, one batch (employee-granted) | Team, total, other batches |
+| Bank (Income Passport) | PASS/FAIL vs a threshold the employee chose | The salary amount, team, total, other batches |
+| Tax viewer (exact grant) | One employee, one batch (employee-granted) | Team, total, other batches |
 | Company auditor | Batch **total** of one employer-granted batch | Individual salaries, every other batch |
 
 Full model, verification paths and honest limits: [`docs/PRIVACY_MODEL.md`](docs/PRIVACY_MODEL.md).
@@ -111,6 +117,7 @@ registered-address list while amounts stay FHE ciphertexts end to end.
 | AI payroll agent in demo (anomaly checks + human approval gate) | ✅ Real rule-based agent in-browser — **not an LLM**, holds no funds, executes nothing; checks registered address / change band / duplicates / double batch on metadata only, never amounts |
 | Connect Wallet + Switch to BSC Testnet + ownership signature (ecrecover) | ✅ Real (EIP-1193/EIP-6963, read-only + free signature) |
 | Zama relayer encrypt → fund → user-decrypt on BSC testnet (`@fhevm/sdk@0.14.10`, `bscTestnet` preset) | ✅ Real — proven 21 Dec 2026: salary 12,500,000 encrypted, funded (tx `0x4d6f68…9ec`), decrypted back exact match. Evidence: `docs/ZAMA_E2E_PROOF.md`, script `scripts/zama-e2e.mjs` |
+| Income Passport (`contracts/fhevm/IncomePassport.sol`, `scripts/zama-income-passport.mjs`) | ✅ Real — deployed BSC testnet `0xc9c0495104c3c8b1b4a398fcd64cc3ec72e0a1ab`; salary 12,500,000 vs threshold 10,000,000: bank user-decrypted boolean **true** (tx `0xdca90f0f…85ee85`), amount never granted to the bank. Evidence: `docs/ZAMA_E2E_PROOF.md` |
 | Multi-employee batch + proof of income + auditor total-only (`scripts/zama-features-134.mjs`) | ✅ Real — proven 21 Dec 2026: 3 salaries encrypted, `FHE.add` total decrypted **37,550,000** exact; bank decrypted one salary **12,500,000** after `grantIncomeViewer`, stranger rejected by ACL; auditor decrypted total **37,550,000** after `grantAuditor`, individual salary rejected by ACL. Evidence: `docs/ZAMA_E2E_PROOF.md` |
 | Browser encrypt & fund + decrypt buttons (official `@fhevm/sdk` bundled locally, lazy-loaded) | ✅ Real — encrypt preview proven in-browser via relayer 21 Dec 2026; fund/decrypt need the visitor's wallet + a little tBNB |
 | Ciphertext handles, FHE flow animation, per-perspective decryption in demo switcher | 🧪 Simulated locally, labelled in-page |

@@ -16,6 +16,7 @@ Deadline: **16 Jan 2027, 06:59 WIB**. Do not submit/post anything without the ow
 
 - [ ] `forge test` green (13/13) and `npm run compile:fhevm` green on a clean clone
 - [x] Contracts deployed to BSC testnet; addresses added to README (demo footer still pending)
+- [x] Income Passport signature feature: `IncomePassport.sol` deployed BSC testnet `0xc9c0495104c3c8b1b4a398fcd64cc3ec72e0a1ab`; threshold 10,000,000 vs salary 12,500,000 → bank decrypted boolean **true**, amount never granted (docs/ZAMA_E2E_PROOF.md)
 - [x] Relayer SDK wired: real encrypt → fund → user-decrypt proven on BSC testnet 21 Dec 2026 (docs/ZAMA_E2E_PROOF.md); browser encrypt/fund/decrypt buttons live in demo (wallet + tBNB needed); multi-employee batch, proof-of-income grant and auditor total-only proven 21 Dec 2026 (scripts/zama-features-134.mjs)
 - [ ] Demo tested on mobile viewport; no console errors
 - [ ] README "real vs simulated" table updated to match final state (stay honest)

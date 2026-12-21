@@ -404,3 +404,6 @@ main>section.page::-webkit-scrollbar{display:none;width:0;height:0}
   .cap-grid{grid-template-columns:1fr}
 }
 @media(max-width:560px){.hero-stats{grid-template-columns:1fr}}
+
+.cap-signature{border-color:rgba(45,212,191,.65)!important;background:linear-gradient(135deg,rgba(45,212,191,.14),rgba(99,102,241,.12))}
+.passport-pass{border-color:rgba(52,211,153,.55)}

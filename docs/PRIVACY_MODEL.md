@@ -24,7 +24,10 @@ Confidentiality is essential to the product, not a feature toggle.
 - **Decryption rights are per-handle ACL grants** (`FHE.allow` / `FHE.allowThis`):
   employee → own balance; employer → own batch; `grantIncomeViewer` → one viewer, one
   employee, one batch (proof of income for bank mortgage/KPR or tax/NPWP reporting);
-  `grantAuditor` → one auditor, one batch **total only** (never per-employee handles). There is no "view all" role. Later funding re-grants fresh total/balance handles to recorded auditors/income viewers.
+  `grantAuditor` → one auditor, one batch **total only** (never per-employee handles);
+  Income Passport → one bank, one **encrypted PASS/FAIL boolean** from
+  `FHE.ge(salary, threshold)` computed on ciphertext — the bank is never granted
+  the salary handle, so the amount itself stays undecryptable to them. There is no "view all" role. Later funding re-grants fresh total/balance handles to recorded auditors/income viewers.
 - **Public verification without exposure.** `VeilLedgerRegistry` on BSC testnet anchors
   `commitmentRoot` (hash of the canonical payroll list), `employeeCount` and claim hashes.
   Anyone can check a batch was committed before claims settled, and that each claim hash
