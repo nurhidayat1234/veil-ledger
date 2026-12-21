@@ -110,11 +110,13 @@ registered-address list while amounts stay FHE ciphertexts end to end.
 | SHA-256 batch commitment + claim hashes in demo (WebCrypto) | ✅ Real |
 | AI payroll agent in demo (anomaly checks + human approval gate) | ✅ Real rule-based agent in-browser — **not an LLM**, holds no funds, executes nothing; checks registered address / change band / duplicates / double batch on metadata only, never amounts |
 | Connect Wallet + Switch to BSC Testnet + ownership signature (ecrecover) | ✅ Real (EIP-1193/EIP-6963, read-only + free signature) |
-| Ciphertext handles, FHE flow animation, per-perspective decryption in demo | 🧪 Simulated locally, labelled in-page — no wallet/relayer call yet |
+| Zama relayer encrypt → fund → user-decrypt on BSC testnet (`@fhevm/sdk@0.14.10`, `bscTestnet` preset) | ✅ Real — proven 21 Dec 2026: salary 12,500,000 encrypted, funded (tx `0x4d6f68…9ec`), decrypted back exact match. Evidence: `docs/ZAMA_E2E_PROOF.md`, script `scripts/zama-e2e.mjs` |
+| Ciphertext handles, FHE flow animation, per-perspective decryption in demo switcher | 🧪 Simulated locally, labelled in-page — browser encrypt/decrypt buttons not wired yet (proof ran from Node, same official SDK) |
 | Payroll data (names, salaries, THR) | 🧪 Fictional sample data |
 
-Both contracts are deployed to BSC testnet (addresses above). Next step: wire the relayer SDK for
-real client-side encryption + user decryption, then record the demo video.
+Both contracts are deployed to BSC testnet and the real Zama relayer loop is proven end-to-end
+(encrypt → fund → user-decrypt, exact match — `docs/ZAMA_E2E_PROOF.md`). Next: wire the same SDK
+into browser buttons, then record the demo video.
 
 ## Run it
 
@@ -163,7 +165,7 @@ docs/SUBMISSION_CHECKLIST.md              HackQuest links, video outline, X post
 
 ## Roadmap
 
-1. ✅ Deployed to BSC testnet 21 Dec 2026. Next: relayer SDK wiring (real encrypt/decrypt in the demo).
+1. ✅ Deployed to BSC testnet + real Zama relayer encrypt/decrypt proven 21 Dec 2026. Next: browser-side SDK buttons.
 2. Confidential token settlement (ERC-7984-style) so claims move encrypted value end-to-end.
 3. Recurring payroll schedules + invoice escrow for freelancers (milestone release).
 4. Employer dashboard: CSV import, multi-batch audit exports, KPR/tax proof PDFs with

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VeilLedger — Confidential Payroll for BNB Chain teams</title>
 <meta name="description" content="Confidential payroll & invoice escrow powered by Zama FHEVM. Salaries stay encrypted on-chain; only the employee, employer and a granted auditor can decrypt.">
-<link rel="stylesheet" href="style.css?v=20261221g">
+<link rel="stylesheet" href="style.css?v=20261221h">
 </head>
 <body>
 <div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
@@ -169,6 +169,27 @@
       FHE ciphertexts end to end.</p>
   </section>
 
+  <section id="real-fhe" class="panel">
+    <h2>🔐 Real FHE, proven on BSC testnet</h2>
+    <p class="muted">Not a mock: on 21 Dec 2026 a sample salary was encrypted with the official Zama
+      relayer SDK (<code>@fhevm/sdk@0.14.10</code>, relayer <code>relayer.testnet.zama.org</code>,
+      <code>bscTestnet</code> preset), funded on the deployed
+      <a href="https://testnet.bscscan.com/address/0x1963A14Bf10d9A869c9622d3944adf3F06f8752A" target="_blank" rel="noopener">ConfidentialPayroll</a>
+      contract, and user-decrypted back through the relayer with an EIP-712 permit.
+      The decrypted value matched the encrypted salary exactly.</p>
+    <div class="real-sim">
+      <div class="card"><h3>✅ On-chain evidence</h3><ul>
+        <li>createBatch: <a href="https://testnet.bscscan.com/tx/0xe413c4e65c000a7e6232de5ea577e47ccca09e7256e8a7e4b3995ee6cdaf480b" target="_blank" rel="noopener">0xe413c4…480b</a></li>
+        <li>fundEmployee (encrypted euint64 + input proof): <a href="https://testnet.bscscan.com/tx/0x4d6f6849544a90e0a5b89626874c36d23923c9d8e28320dee76ec61eddffc9ec" target="_blank" rel="noopener">0x4d6f68…9ec</a></li>
+        <li>Balance handle: <code>0x408041a0…610500</code></li>
+        <li>User-decrypt result: <strong>12,500,000</strong> — exact match with the encrypted sample salary</li></ul></div>
+      <div class="card"><h3>🧪 Still simulated here</h3><ul>
+        <li>The perspective switcher above replays decryption locally for illustration</li>
+        <li>Browser-side encrypt/decrypt buttons are not wired yet; the proof above ran from Node with the same official SDK</li>
+        <li>Sample payroll people and salaries are fictional</li></ul></div>
+    </div>
+  </section>
+
   <section class="panel steps">
     <h2>How it works</h2>
     <p class="section-sub">Three steps. The amounts never become plaintext on-chain.</p>
@@ -241,7 +262,7 @@
         <li>Ownership verification: <code>personal_sign</code> + signer recovery via the <code>ecrecover</code> precompile — Employee view unlocks only on a match</li></ul></div>
       <div class="card"><h3>🧪 Simulated in this demo</h3><ul>
         <li>Ciphertext handles &amp; the FHE flow animation (labelled in-page)</li>
-        <li>Decryption per perspective (wallet connect is real; relayer decrypt not wired yet)</li>
+        <li>Decryption per perspective in the switcher (real relayer encrypt + user-decrypt proven on BSC testnet, see Real FHE section; browser buttons not wired yet)</li>
         <li>Agent execution step (approve = ready-to-execute status only; no transaction is sent)</li>
         <li>Sample payroll data — fictional people, fictional salaries</li></ul></div>
     </div>
@@ -253,6 +274,6 @@
   <span class="muted">Demo data is fictional. No real funds, no mainnet.</span>
 </footer>
 
-<script src="app.js?v=20261221g"></script>
+<script src="app.js?v=20261221h"></script>
 </body>
 </html>

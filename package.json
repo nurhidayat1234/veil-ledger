@@ -9,7 +9,9 @@
     "demo": "python3 -m http.server 4173 --directory frontend"
   },
   "dependencies": {
-    "@fhevm/solidity": "^0.14.9"
+    "@fhevm/sdk": "^0.14.10",
+    "@fhevm/solidity": "^0.14.9",
+    "viem": "^2.58.14"
   },
   "devDependencies": {
     "solc": "^0.8.28"

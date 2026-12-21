@@ -16,7 +16,7 @@ Deadline: **16 Jan 2027, 06:59 WIB**. Do not submit/post anything without the ow
 
 - [ ] `forge test` green (13/13) and `npm run compile:fhevm` green on a clean clone
 - [x] Contracts deployed to BSC testnet; addresses added to README (demo footer still pending)
-- [ ] Relayer SDK wired: real encrypt → fund → employee decrypt → income-proof grant
+- [x] Relayer SDK wired: real encrypt → fund → user-decrypt proven on BSC testnet 21 Dec 2026 (docs/ZAMA_E2E_PROOF.md); browser buttons + income-proof grant demo still open
 - [ ] Demo tested on mobile viewport; no console errors
 - [ ] README "real vs simulated" table updated to match final state (stay honest)
 - [ ] No keys/secrets in repo (`git grep -i private_key` only hits env-var names)
