@@ -908,3 +908,64 @@ $("fheDecryptBtn").addEventListener("click", async () => {
     fheStatus("<p>⚠️ " + (e && e.message ? e.message : "Decryption failed") + "</p>");
   } finally { $("fheDecryptBtn").disabled = false; }
 });
+
+// ---- One page at a time: full-viewport paging, no long scroll ----
+(function paging() {
+  const labels = ["Overview", "How it works", "AI agent", "Real FHE", "Live demo", "Why unique", "Privacy model", "Architecture"];
+  const pages = Array.from(document.querySelectorAll("main > section"));
+  const footer = document.querySelector("footer");
+  if (footer && pages.length) pages[pages.length - 1].appendChild(footer);
+  let cur = 0;
+  const dotsBox = $("pagerDots"), label = $("pagerLabel");
+  pages.forEach((pg, i) => {
+    pg.classList.add("page");
+    pg.dataset.pageLabel = labels[i] || ("Page " + (i + 1));
+    const d = document.createElement("button");
+    d.type = "button"; d.className = "pager-dot"; d.title = pg.dataset.pageLabel;
+    d.setAttribute("aria-label", "Go to " + pg.dataset.pageLabel);
+    d.addEventListener("click", () => show(i));
+    dotsBox.appendChild(d);
+  });
+  const dots = Array.from(dotsBox.children);
+  function syncHeights() {
+    const h = document.querySelector(".nav").offsetHeight;
+    const p = document.querySelector(".pager").offsetHeight;
+    document.documentElement.style.setProperty("--chrome-h", (h + p) + "px");
+  }
+  function show(i, pushHash) {
+    cur = Math.max(0, Math.min(pages.length - 1, i));
+    pages.forEach((pg, j) => pg.classList.toggle("is-current", j === cur));
+    dots.forEach((d, j) => d.classList.toggle("is-on", j === cur));
+    label.textContent = (cur + 1) + " / " + pages.length + " · " + pages[cur].dataset.pageLabel;
+    $("pagerPrev").disabled = cur === 0;
+    $("pagerNext").disabled = cur === pages.length - 1;
+    pages[cur].scrollTop = 0;
+    if (pushHash !== false && pages[cur].id) history.replaceState(null, "", "#" + pages[cur].id);
+    syncHeights();
+  }
+  $("pagerPrev").addEventListener("click", () => show(cur - 1));
+  $("pagerNext").addEventListener("click", () => show(cur + 1));
+  document.addEventListener("keydown", (e) => {
+    if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") show(cur + 1);
+    if (e.key === "ArrowLeft" || e.key === "PageUp") show(cur - 1);
+  });
+  document.querySelectorAll('a[href^="#"]').forEach((a) => {
+    a.addEventListener("click", (e) => {
+      const id = a.getAttribute("href").slice(1);
+      const idx = pages.findIndex((pg) => pg.id === id);
+      if (idx >= 0) { e.preventDefault(); show(idx); }
+    });
+  });
+  let touchX = null;
+  document.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX; touchX = null;
+    if (Math.abs(dx) > 70) show(cur + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+  window.addEventListener("resize", syncHeights);
+  const startId = location.hash.slice(1);
+  const startIdx = pages.findIndex((pg) => pg.id === startId);
+  show(startIdx >= 0 ? startIdx : 0, false);
+})();

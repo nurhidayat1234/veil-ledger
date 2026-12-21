@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VeilLedger — Confidential Payroll for BNB Chain teams</title>
 <meta name="description" content="Confidential payroll & invoice escrow powered by Zama FHEVM. Salaries stay encrypted on-chain; only the employee, employer and a granted auditor can decrypt.">
-<link rel="stylesheet" href="style.css?v=20261221i">
+<link rel="stylesheet" href="style.css?v=20261221k">
 </head>
 <body>
 <div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
@@ -13,7 +13,7 @@
 <header class="nav">
   <div class="brand"><span class="veil-mark" aria-hidden="true"></span> Veil<span class="accent">Ledger</span></div>
   <nav class="nav-links">
-    <a href="#demo">Live demo</a><a href="#agent">AI agent</a><a href="#privacy">Privacy model</a><a href="#architecture">Architecture</a>
+    <a href="#how">How it works</a><a href="#agent">AI agent</a><a href="#real-fhe">Real FHE</a><a href="#demo">Live demo</a><a href="#privacy">Privacy</a>
   </nav>
   <span class="badge badge-track">Zama FHEVM track</span>
   <div class="wallet-box">
@@ -36,7 +36,11 @@
       <a class="btn btn-ghost" href="#privacy">How privacy works</a>
     </div>
     <div class="hero-stats">
-      <div><strong>euint64</strong><span>encrypted salary type</span></div>
+      <div><strong>12,500,000</strong><span>sample salary encrypted &amp; user-decrypted back — exact match</span></div>
+      <div><strong>0</strong><span>amounts seen by the AI payroll agent</span></div>
+      <div><strong>2</strong><span>contracts deployed on BSC Testnet</span></div>
+      <div><strong>Chain 97</strong><span>Zama FHEVM + registry, one chain</span></div>
+    </div>
       <div><strong>0</strong><span>plaintext amounts on-chain</span></div>
       <div><strong>4</strong><span>points of view below</span></div>
       <div><strong>BSC testnet · 97</strong><span>FHEVM + registry, one chain</span></div>
@@ -64,7 +68,112 @@
     <p class="muted small wallet-hint">Connect your wallet, then verify ownership with a free signature (not a transaction) to unlock the Employee salary view.</p>
   </section>
 
-  <section id="demo" class="panel demo">
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+<section id="how" class="panel steps">
+    <h2>How it works</h2>
+    <p class="section-sub">Three steps. The amounts never become plaintext on-chain.</p>
+    <div class="grid-3">
+      <article class="card step"><span class="step-num">1</span><h3>Employer encrypts</h3><p>Salary + THR are encrypted in the browser with Zama FHEVM and sent with an input proof. The chain only ever sees ciphertext.</p></article>
+      <article class="card step"><span class="step-num">2</span><h3>Contract computes blind</h3><p><code>ConfidentialPayroll.sol</code> adds balances and batch totals on ciphertexts with <code>FHE.add</code> — totals are verifiable, amounts stay unreadable.</p></article>
+      <article class="card step"><span class="step-num">3</span><h3>Employee reveals, selectively</h3><p>Only the employee decrypts their own pay. One click shares proof of income with a bank or tax office — nothing else.</p></article>
+    </div>
+  </section>
+
+<section id="agent" class="panel agent">
+    <div class="agent-head">
+      <div>
+        <p class="eyebrow">🤖 AI Payroll Agent <span class="sim-tag">rule-based agent · runs in your browser</span></p>
+        <h2>An agent that prepares payroll<br>without ever seeing a salary.</h2>
+        <p class="section-sub">The agent checks the monthly roster for anomalies, builds the encrypted batch,
+          and then <strong>stops</strong>. It never holds funds and never executes on its own —
+          a human makes the final call. It works only on ciphertext commitments and rule metadata
+          (registered address? change band? duplicate?), never on plaintext amounts.</p>
+      </div>
+      <button id="agentRunBtn" class="btn btn-primary" type="button">▶ Run agent</button>
+    </div>
+    <div class="agent-grid">
+      <div class="agent-card">
+        <h3>Agent decision log</h3>
+        <ol id="agentLog" class="agent-log" aria-live="polite">
+          <li class="agent-idle">Idle. Press <strong>Run agent</strong> — it will inspect this month's proposed roster (6 entries, amounts already encrypted by the employer app).</li>
+        </ol>
+      </div>
+      <div class="agent-card">
+        <h3>Findings</h3>
+        <div id="agentFindings"><p class="muted">No run yet.</p></div>
+        <h3 class="agent-summary-h">Batch summary</h3>
+        <div id="agentSummary"><p class="muted">—</p></div>
+      </div>
+    </div>
+    <div id="agentGate" class="agent-gate" hidden>
+      <div>
+        <h3>✋ Human approval gate</h3>
+        <p class="muted">The agent has prepared a cleaned batch and stopped. Approving marks it ready for
+          on-chain execution by the employer — this demo sends <strong>no transaction</strong> from your wallet.
+          Rejecting cancels the batch and the agent records why.</p>
+      </div>
+      <div class="agent-gate-btns">
+        <button id="agentApproveBtn" class="btn btn-primary" type="button">✅ Approve cleaned batch</button>
+        <button id="agentRejectBtn" class="btn btn-ghost" type="button">✖ Reject batch</button>
+      </div>
+    </div>
+    <div id="agentStatus" aria-live="polite"></div>
+    <p class="muted small">Honest scope: this is a deterministic <strong>rule-based agent</strong> running locally on fictional
+      demo metadata — not an LLM, and it cannot move funds. In production the same checks run against the
+      employer's registered-address list and change-band flags computed before encryption, so amounts stay
+      FHE ciphertexts end to end.</p>
+  </section>
+
+<section id="real-fhe" class="panel">
+    <h2>🔐 Real FHE, proven on BSC testnet</h2>
+    <p class="muted">Not a mock: on 21 Dec 2026 a sample salary was encrypted with the official Zama
+      relayer SDK (<code>@fhevm/sdk@0.14.10</code>, relayer <code>relayer.testnet.zama.org</code>,
+      <code>bscTestnet</code> preset), funded on the deployed
+      <a href="https://testnet.bscscan.com/address/0x1963A14Bf10d9A869c9622d3944adf3F06f8752A" target="_blank" rel="noopener">ConfidentialPayroll</a>
+      contract, and user-decrypted back through the relayer with an EIP-712 permit.
+      The decrypted value matched the encrypted salary exactly.</p>
+    <div class="real-sim">
+      <div class="card"><h3>✅ On-chain evidence</h3><ul>
+        <li>createBatch: <a href="https://testnet.bscscan.com/tx/0xe413c4e65c000a7e6232de5ea577e47ccca09e7256e8a7e4b3995ee6cdaf480b" target="_blank" rel="noopener">0xe413c4…480b</a></li>
+        <li>fundEmployee (encrypted euint64 + input proof): <a href="https://testnet.bscscan.com/tx/0x4d6f6849544a90e0a5b89626874c36d23923c9d8e28320dee76ec61eddffc9ec" target="_blank" rel="noopener">0x4d6f68…9ec</a></li>
+        <li>Balance handle: <code>0x408041a0…610500</code></li>
+        <li>User-decrypt result: <strong>12,500,000</strong> — exact match with the encrypted sample salary</li></ul></div>
+      <div class="card"><h3>🧪 Still simulated here</h3><ul>
+        <li>The perspective switcher above replays decryption locally for illustration</li>
+        <li>The perspective switcher is illustrative; the live panel below runs the real browser SDK</li>
+        <li>Sample payroll people and salaries are fictional</li></ul></div>
+    </div>
+
+    <div class="card" id="fheLivePanel">
+      <h3>🧪 Try it live in your browser</h3>
+      <p class="muted">Connect your wallet on BSC testnet (header button), enter a sample salary
+        amount (smallest unit), then encrypt and fund it on the deployed ConfidentialPayroll
+        contract and decrypt your own balance back. This is testnet only and needs a little
+        tBNB for gas — get it free from the
+        <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener">official BNB Chain faucet</a>.
+        The Zama SDK bundle (~6 MB) loads only when you click.</p>
+      <div class="fhe-live-row">
+        <label>Sample salary <input id="fheAmount" type="number" min="1" value="12500000"></label>
+        <button id="fheFundBtn" class="btn btn-primary" type="button">🔐 Encrypt &amp; fund</button>
+        <button id="fheDecryptBtn" class="btn btn-ghost" type="button" disabled>🔓 Decrypt my balance</button>
+      </div>
+      <div id="fheLiveStatus" aria-live="polite"></div>
+    </div>
+  </section>
+
+<section id="demo" class="panel demo">
     <div class="demo-head">
       <div>
         <h2>🇮🇩 Jakarta Remote Team × 🇸🇬 Singapore Client</h2>
@@ -124,99 +233,7 @@
     </div>
   </section>
 
-  <section id="agent" class="panel agent">
-    <div class="agent-head">
-      <div>
-        <p class="eyebrow">🤖 AI Payroll Agent <span class="sim-tag">rule-based agent · runs in your browser</span></p>
-        <h2>An agent that prepares payroll<br>without ever seeing a salary.</h2>
-        <p class="section-sub">The agent checks the monthly roster for anomalies, builds the encrypted batch,
-          and then <strong>stops</strong>. It never holds funds and never executes on its own —
-          a human makes the final call. It works only on ciphertext commitments and rule metadata
-          (registered address? change band? duplicate?), never on plaintext amounts.</p>
-      </div>
-      <button id="agentRunBtn" class="btn btn-primary" type="button">▶ Run agent</button>
-    </div>
-    <div class="agent-grid">
-      <div class="agent-card">
-        <h3>Agent decision log</h3>
-        <ol id="agentLog" class="agent-log" aria-live="polite">
-          <li class="agent-idle">Idle. Press <strong>Run agent</strong> — it will inspect this month's proposed roster (6 entries, amounts already encrypted by the employer app).</li>
-        </ol>
-      </div>
-      <div class="agent-card">
-        <h3>Findings</h3>
-        <div id="agentFindings"><p class="muted">No run yet.</p></div>
-        <h3 class="agent-summary-h">Batch summary</h3>
-        <div id="agentSummary"><p class="muted">—</p></div>
-      </div>
-    </div>
-    <div id="agentGate" class="agent-gate" hidden>
-      <div>
-        <h3>✋ Human approval gate</h3>
-        <p class="muted">The agent has prepared a cleaned batch and stopped. Approving marks it ready for
-          on-chain execution by the employer — this demo sends <strong>no transaction</strong> from your wallet.
-          Rejecting cancels the batch and the agent records why.</p>
-      </div>
-      <div class="agent-gate-btns">
-        <button id="agentApproveBtn" class="btn btn-primary" type="button">✅ Approve cleaned batch</button>
-        <button id="agentRejectBtn" class="btn btn-ghost" type="button">✖ Reject batch</button>
-      </div>
-    </div>
-    <div id="agentStatus" aria-live="polite"></div>
-    <p class="muted small">Honest scope: this is a deterministic <strong>rule-based agent</strong> running locally on fictional
-      demo metadata — not an LLM, and it cannot move funds. In production the same checks run against the
-      employer's registered-address list and change-band flags computed before encryption, so amounts stay
-      FHE ciphertexts end to end.</p>
-  </section>
-
-  <section id="real-fhe" class="panel">
-    <h2>🔐 Real FHE, proven on BSC testnet</h2>
-    <p class="muted">Not a mock: on 21 Dec 2026 a sample salary was encrypted with the official Zama
-      relayer SDK (<code>@fhevm/sdk@0.14.10</code>, relayer <code>relayer.testnet.zama.org</code>,
-      <code>bscTestnet</code> preset), funded on the deployed
-      <a href="https://testnet.bscscan.com/address/0x1963A14Bf10d9A869c9622d3944adf3F06f8752A" target="_blank" rel="noopener">ConfidentialPayroll</a>
-      contract, and user-decrypted back through the relayer with an EIP-712 permit.
-      The decrypted value matched the encrypted salary exactly.</p>
-    <div class="real-sim">
-      <div class="card"><h3>✅ On-chain evidence</h3><ul>
-        <li>createBatch: <a href="https://testnet.bscscan.com/tx/0xe413c4e65c000a7e6232de5ea577e47ccca09e7256e8a7e4b3995ee6cdaf480b" target="_blank" rel="noopener">0xe413c4…480b</a></li>
-        <li>fundEmployee (encrypted euint64 + input proof): <a href="https://testnet.bscscan.com/tx/0x4d6f6849544a90e0a5b89626874c36d23923c9d8e28320dee76ec61eddffc9ec" target="_blank" rel="noopener">0x4d6f68…9ec</a></li>
-        <li>Balance handle: <code>0x408041a0…610500</code></li>
-        <li>User-decrypt result: <strong>12,500,000</strong> — exact match with the encrypted sample salary</li></ul></div>
-      <div class="card"><h3>🧪 Still simulated here</h3><ul>
-        <li>The perspective switcher above replays decryption locally for illustration</li>
-        <li>The perspective switcher is illustrative; the live panel below runs the real browser SDK</li>
-        <li>Sample payroll people and salaries are fictional</li></ul></div>
-    </div>
-
-    <div class="card" id="fheLivePanel">
-      <h3>🧪 Try it live in your browser</h3>
-      <p class="muted">Connect your wallet on BSC testnet (header button), enter a sample salary
-        amount (smallest unit), then encrypt and fund it on the deployed ConfidentialPayroll
-        contract and decrypt your own balance back. This is testnet only and needs a little
-        tBNB for gas — get it free from the
-        <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener">official BNB Chain faucet</a>.
-        The Zama SDK bundle (~6 MB) loads only when you click.</p>
-      <div class="fhe-live-row">
-        <label>Sample salary <input id="fheAmount" type="number" min="1" value="12500000"></label>
-        <button id="fheFundBtn" class="btn btn-primary" type="button">🔐 Encrypt &amp; fund</button>
-        <button id="fheDecryptBtn" class="btn btn-ghost" type="button" disabled>🔓 Decrypt my balance</button>
-      </div>
-      <div id="fheLiveStatus" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section class="panel steps">
-    <h2>How it works</h2>
-    <p class="section-sub">Three steps. The amounts never become plaintext on-chain.</p>
-    <div class="grid-3">
-      <article class="card step"><span class="step-num">1</span><h3>Employer encrypts</h3><p>Salary + THR are encrypted in the browser with Zama FHEVM and sent with an input proof. The chain only ever sees ciphertext.</p></article>
-      <article class="card step"><span class="step-num">2</span><h3>Contract computes blind</h3><p><code>ConfidentialPayroll.sol</code> adds balances and batch totals on ciphertexts with <code>FHE.add</code> — totals are verifiable, amounts stay unreadable.</p></article>
-      <article class="card step"><span class="step-num">3</span><h3>Employee reveals, selectively</h3><p>Only the employee decrypts their own pay. One click shares proof of income with a bank or tax office — nothing else.</p></article>
-    </div>
-  </section>
-
-  <section id="unique" class="panel">
+<section id="unique" class="panel">
     <h2>Why it is unique — not another private-transfer demo</h2>
     <div class="grid-3">
       <article class="card"><h3>🇮🇩 A real SEA problem</h3><ul>
@@ -234,7 +251,7 @@
     </div>
   </section>
 
-  <section id="privacy" class="panel">
+<section id="privacy" class="panel">
     <h2>Privacy model — hidden from whom, verified how</h2>
     <div class="grid-3">
       <article class="card"><h3>🙈 Hidden</h3><ul>
@@ -257,7 +274,7 @@
       and amounts must fit in <code>uint64</code> base units. See <code>docs/PRIVACY_MODEL.md</code>.</p>
   </section>
 
-  <section id="architecture" class="panel">
+<section id="architecture" class="panel">
     <h2>Architecture</h2>
     <div class="arch">
       <div class="arch-node"><strong>Employer app</strong><span>encrypts amounts client-side (Zama relayer SDK) + input proof</span></div>
@@ -290,6 +307,12 @@
   <span class="muted">Demo data is fictional. No real funds, no mainnet.</span>
 </footer>
 
-<script src="app.js?v=20261221i"></script>
+<nav class="pager" aria-label="Page navigation">
+  <button id="pagerPrev" class="pager-btn" type="button" aria-label="Previous page">← Prev</button>
+  <div id="pagerDots" class="pager-dots" role="tablist" aria-label="Pages"></div>
+  <span id="pagerLabel" class="pager-label"></span>
+  <button id="pagerNext" class="pager-btn" type="button" aria-label="Next page">Next →</button>
+</nav>
+<script src="app.js?v=20261221k"></script>
 </body>
 </html>
