@@ -16,7 +16,7 @@ Deadline: **16 Jan 2027, 06:59 WIB**. Do not submit/post anything without the ow
 
 - [ ] `forge test` green (13/13) and `npm run compile:fhevm` green on a clean clone
 - [x] Contracts deployed to BSC testnet; addresses added to README (demo footer still pending)
-- [x] Relayer SDK wired: real encrypt → fund → user-decrypt proven on BSC testnet 21 Dec 2026 (docs/ZAMA_E2E_PROOF.md); browser buttons + income-proof grant demo still open
+- [x] Relayer SDK wired: real encrypt → fund → user-decrypt proven on BSC testnet 21 Dec 2026 (docs/ZAMA_E2E_PROOF.md); browser encrypt/fund/decrypt buttons live in demo (wallet + tBNB needed); income-proof grant demo still open
 - [ ] Demo tested on mobile viewport; no console errors
 - [ ] README "real vs simulated" table updated to match final state (stay honest)
 - [ ] No keys/secrets in repo (`git grep -i private_key` only hits env-var names)
@@ -25,7 +25,7 @@ Deadline: **16 Jan 2027, 06:59 WIB**. Do not submit/post anything without the ow
 
 1. **0:00 Hook (10s)** — "Your salary is on a public blockchain. Everyone can read it."
    Show a plain transfer amount; cut to VeilLedger `••••••`.
-2. **0:10 Scenario (15s)** — Tim Remote Jakarta × Klien Singapura: December payroll + THR.
+2. **0:10 Scenario (15s)** — Jakarta Remote Team × Singapore Client: December payroll + THR.
 3. **0:25 Public + Coworker (20s)** — batch exists, commitment visible, every amount hidden.
    "Not even your teammate can peek."
 4. **0:45 Employee (20s)** — decrypt own salary+THR only; claim; registry records a hash.

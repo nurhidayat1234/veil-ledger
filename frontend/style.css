@@ -221,3 +221,9 @@ body{overflow-x:hidden}
 .agent-result h3{margin:.1rem 0 .6rem}
 @media(max-width:900px){.agent-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.agent-log li{transition:none;opacity:1;transform:none}}
+
+/* Real FHE live panel */
+.fhe-live-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
+.fhe-live-row input{padding:.55rem .7rem;border:1px solid var(--line,#ddd);border-radius:999px;font:inherit;width:11rem}
+#fheLiveStatus{font-size:.95rem}
+#fheLiveStatus .mono{word-break:break-all}

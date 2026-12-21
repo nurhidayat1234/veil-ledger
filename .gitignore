@@ -21,3 +21,5 @@ artifacts/
 .DS_Store
 .idea/
 .vscode/
+
+frontend/fhevm-bundle.js

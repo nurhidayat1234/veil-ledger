@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VeilLedger — Confidential Payroll for BNB Chain teams</title>
 <meta name="description" content="Confidential payroll & invoice escrow powered by Zama FHEVM. Salaries stay encrypted on-chain; only the employee, employer and a granted auditor can decrypt.">
-<link rel="stylesheet" href="style.css?v=20261221h">
+<link rel="stylesheet" href="style.css?v=20261221i">
 </head>
 <body>
 <div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
@@ -67,8 +67,8 @@
   <section id="demo" class="panel demo">
     <div class="demo-head">
       <div>
-        <h2>🇮🇩 Tim Remote Jakarta × 🇸🇬 Klien Singapura</h2>
-        <p class="muted">Scenario: a Jakarta remote team paid in USDT by a Singapore client — December payroll + THR/bonus,
+        <h2>🇮🇩 Jakarta Remote Team × 🇸🇬 Singapore Client</h2>
+        <p class="muted">Scenario: a Jakarta remote team paid in USDT by a Singapore client — December payroll + THR (annual holiday bonus),
           batch <span id="batchLabel" class="mono">VL-2027-01</span>. Same on-chain batch, five different eyes.
           Switch perspective — the data never changes, only decryption rights do.</p>
       </div>
@@ -76,8 +76,8 @@
     </div>
 
     <div class="views" role="tablist" aria-label="Perspective">
-      <button class="view-tab is-active" data-view="public" role="tab">🌐 Publik</button>
-      <button class="view-tab" data-view="coworker" role="tab">👀 Rekan Kerja</button>
+      <button class="view-tab is-active" data-view="public" role="tab">🌐 Public</button>
+      <button class="view-tab" data-view="coworker" role="tab">👀 Coworker</button>
       <button class="view-tab" data-view="employer" role="tab">🏢 Employer</button>
       <button class="view-tab" data-view="employee" role="tab">👤 Employee</button>
       <button class="view-tab" data-view="bank" role="tab">🏦 Bank / Auditor</button>
@@ -91,13 +91,13 @@
     </div>
     <div class="auditor-bar" id="auditorBar" hidden>
       <span id="auditorStatus"></span>
-      <button id="proofBtn" class="btn btn-small">👤 Employee: share proof of income (1 klik — KPR / pajak)</button>
+      <button id="proofBtn" class="btn btn-small">👤 Employee: share proof of income (one click — mortgage / tax)</button>
       <button id="grantBtn" class="btn btn-small">🏢 Employer: grant auditor this batch only</button>
     </div>
 
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Employee</th><th>Role · Jakarta (remote)</th><th>Salary (USDT/mo)</th><th>THR / Bonus</th><th>Encrypted handle <span class="sim-tag">simulated</span></th><th>Claim</th></tr></thead>
+        <thead><tr><th>Employee</th><th>Role · Jakarta (remote)</th><th>Salary (USDT/mo)</th><th>THR (holiday bonus)</th><th>Encrypted handle <span class="sim-tag">simulated</span></th><th>Claim</th></tr></thead>
         <tbody id="payrollBody"></tbody>
         <tfoot><tr><td colspan="2">Batch total (salary + THR) — computed homomorphically, never decrypted by the contract</td>
           <td id="totalCell" class="mono" colspan="2"></td><td id="totalHandle" class="mono dim"></td><td></td></tr></tfoot>
@@ -185,8 +185,24 @@
         <li>User-decrypt result: <strong>12,500,000</strong> — exact match with the encrypted sample salary</li></ul></div>
       <div class="card"><h3>🧪 Still simulated here</h3><ul>
         <li>The perspective switcher above replays decryption locally for illustration</li>
-        <li>Browser-side encrypt/decrypt buttons are not wired yet; the proof above ran from Node with the same official SDK</li>
+        <li>The perspective switcher is illustrative; the live panel below runs the real browser SDK</li>
         <li>Sample payroll people and salaries are fictional</li></ul></div>
+    </div>
+
+    <div class="card" id="fheLivePanel">
+      <h3>🧪 Try it live in your browser</h3>
+      <p class="muted">Connect your wallet on BSC testnet (header button), enter a sample salary
+        amount (smallest unit), then encrypt and fund it on the deployed ConfidentialPayroll
+        contract and decrypt your own balance back. This is testnet only and needs a little
+        tBNB for gas — get it free from the
+        <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener">official BNB Chain faucet</a>.
+        The Zama SDK bundle (~6 MB) loads only when you click.</p>
+      <div class="fhe-live-row">
+        <label>Sample salary <input id="fheAmount" type="number" min="1" value="12500000"></label>
+        <button id="fheFundBtn" class="btn btn-primary" type="button">🔐 Encrypt &amp; fund</button>
+        <button id="fheDecryptBtn" class="btn btn-ghost" type="button" disabled>🔓 Decrypt my balance</button>
+      </div>
+      <div id="fheLiveStatus" aria-live="polite"></div>
     </div>
   </section>
 
@@ -201,7 +217,7 @@
   </section>
 
   <section id="unique" class="panel">
-    <h2>Kenapa unik — why this is not another private-transfer demo</h2>
+    <h2>Why it is unique — not another private-transfer demo</h2>
     <div class="grid-3">
       <article class="card"><h3>🇮🇩 A real SEA problem</h3><ul>
         <li>Remote/freelance income from foreign clients is growing across Indonesia &amp; SEA</li>
@@ -274,6 +290,6 @@
   <span class="muted">Demo data is fictional. No real funds, no mainnet.</span>
 </footer>
 
-<script src="app.js?v=20261221h"></script>
+<script src="app.js?v=20261221i"></script>
 </body>
 </html>

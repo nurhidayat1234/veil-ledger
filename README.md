@@ -26,7 +26,7 @@ report (NPWP), a visa. Today that means screenshots and PDFs that expose everyth
 
 **Live demo:** https://veil-ledger-pi.vercel.app · **Repo:** https://github.com/nurhidayat1234/veil-ledger
 
-**Scenario in the demo: 🇮🇩 Tim Remote Jakarta × 🇸🇬 Klien Singapura** — a Jakarta remote team
+**Scenario in the demo: 🇮🇩 Jakarta Remote Team × 🇸🇬 Singapore Client** — a Jakarta remote team
 paid December payroll + THR/bonus in USDT by a Singapore client.
 
 1. **Employer** creates a payroll batch and funds each employee with a client-side-encrypted
@@ -111,12 +111,12 @@ registered-address list while amounts stay FHE ciphertexts end to end.
 | AI payroll agent in demo (anomaly checks + human approval gate) | ✅ Real rule-based agent in-browser — **not an LLM**, holds no funds, executes nothing; checks registered address / change band / duplicates / double batch on metadata only, never amounts |
 | Connect Wallet + Switch to BSC Testnet + ownership signature (ecrecover) | ✅ Real (EIP-1193/EIP-6963, read-only + free signature) |
 | Zama relayer encrypt → fund → user-decrypt on BSC testnet (`@fhevm/sdk@0.14.10`, `bscTestnet` preset) | ✅ Real — proven 21 Dec 2026: salary 12,500,000 encrypted, funded (tx `0x4d6f68…9ec`), decrypted back exact match. Evidence: `docs/ZAMA_E2E_PROOF.md`, script `scripts/zama-e2e.mjs` |
-| Ciphertext handles, FHE flow animation, per-perspective decryption in demo switcher | 🧪 Simulated locally, labelled in-page — browser encrypt/decrypt buttons not wired yet (proof ran from Node, same official SDK) |
+| Browser encrypt & fund + decrypt buttons (official `@fhevm/sdk` bundled locally, lazy-loaded) | ✅ Real — encrypt preview proven in-browser via relayer 21 Dec 2026; fund/decrypt need the visitor's wallet + a little tBNB |
+| Ciphertext handles, FHE flow animation, per-perspective decryption in demo switcher | 🧪 Simulated locally, labelled in-page |
 | Payroll data (names, salaries, THR) | 🧪 Fictional sample data |
 
 Both contracts are deployed to BSC testnet and the real Zama relayer loop is proven end-to-end
-(encrypt → fund → user-decrypt, exact match — `docs/ZAMA_E2E_PROOF.md`). Next: wire the same SDK
-into browser buttons, then record the demo video.
+(encrypt → fund → user-decrypt, exact match — `docs/ZAMA_E2E_PROOF.md`). The same SDK is now wired into browser buttons in the demo's Real FHE panel. Next: record the demo video.
 
 ## Run it
 
@@ -165,7 +165,7 @@ docs/SUBMISSION_CHECKLIST.md              HackQuest links, video outline, X post
 
 ## Roadmap
 
-1. ✅ Deployed to BSC testnet + real Zama relayer encrypt/decrypt proven 21 Dec 2026. Next: browser-side SDK buttons.
+1. ✅ Deployed to BSC testnet + real Zama relayer encrypt/decrypt proven 21 Dec 2026, browser SDK buttons live in the demo.
 2. Confidential token settlement (ERC-7984-style) so claims move encrypted value end-to-end.
 3. Recurring payroll schedules + invoice escrow for freelancers (milestone release).
 4. Employer dashboard: CSV import, multi-batch audit exports, KPR/tax proof PDFs with

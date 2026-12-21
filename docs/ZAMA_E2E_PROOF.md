@@ -46,7 +46,12 @@ on BSC testnet. Employer: deployer wallet
 
 ## Honest limits
 
-- The proof ran from Node with the official SDK. Browser-side
-  encrypt/decrypt buttons in the demo are not wired yet; the demo's
-  perspective switcher still replays decryption locally (labelled).
+- The first proof ran from Node with the official SDK. Since 21 Dec 2026
+  the demo also wires the same SDK into browser buttons (locally bundled
+  with esbuild from `frontend-src/fhevm-entry.js`, lazy-loaded): an
+  in-browser encrypt preview via the relayer was verified headlessly
+  (handle returned, 230-byte input proof, zero console errors).
+  Encrypt & fund / decrypt in the browser need the visitor's own wallet
+  on BSC testnet with a little tBNB. The demo's perspective switcher
+  still replays decryption locally (labelled).
 - Sample people/salaries are fictional. Testnet only, no real funds.

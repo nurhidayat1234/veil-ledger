@@ -2,11 +2,12 @@
   "name": "veil-ledger",
   "version": "0.1.0",
   "private": true,
-  "description": "VeilLedger — Confidential Payroll & Invoice Escrow for BNB Chain teams, powered by Zama FHEVM",
+  "description": "VeilLedger \u2014 Confidential Payroll & Invoice Escrow for BNB Chain teams, powered by Zama FHEVM",
   "license": "MIT",
   "scripts": {
     "compile:fhevm": "node scripts/compile-fhevm.js",
-    "demo": "python3 -m http.server 4173 --directory frontend"
+    "demo": "python3 -m http.server 4173 --directory frontend",
+    "build:fhevm-bundle": "esbuild frontend-src/fhevm-entry.js --bundle --minify --format=iife --platform=browser --alias:node:url=./frontend-src/empty.js --alias:node:fs=./frontend-src/empty.js --alias:node:path=./frontend-src/empty.js --alias:node:crypto=./frontend-src/empty.js --alias:node:worker_threads=./frontend-src/empty.js --define:process.env.NODE_ENV='\"production\"' --outfile=frontend/fhevm-bundle.js"
   },
   "dependencies": {
     "@fhevm/sdk": "^0.14.10",
@@ -14,6 +15,7 @@
     "viem": "^2.58.14"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "solc": "^0.8.28"
   }
 }

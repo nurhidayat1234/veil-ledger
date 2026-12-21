@@ -12,6 +12,10 @@
     {
       "destination": "/frontend/app.js",
       "source": "/app.js"
+    },
+    {
+      "destination": "/frontend/fhevm-bundle.js",
+      "source": "/fhevm-bundle.js"
     }
   ],
   "headers": [
@@ -51,5 +55,7 @@
         }
       ]
     }
-  ]
+  ],
+  "installCommand": "npm install",
+  "buildCommand": "npm run build:fhevm-bundle"
 }

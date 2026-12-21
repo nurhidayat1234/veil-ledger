@@ -1,4 +1,4 @@
-// VeilLedger demo — Tim Remote Jakarta x Klien Singapura.
+// VeilLedger demo — Jakarta remote team x Singapore client.
 // REAL: SHA-256 commitment + claim hashes (WebCrypto), perspective logic.
 // SIMULATED (labelled in-page): FHE ciphertext handles and decryption.
 //   Production: ConfidentialPayroll.sol (Zama Protocol, BSC testnet 97) +
@@ -83,9 +83,9 @@ function canSeeTotal() {
 }
 
 const NOTES = {
-  public: "🌐 <strong>Publik:</strong> you see the batch exists, covers 5 people, and its commitment. Every salary + THR is an FHE ciphertext — nothing to read, rank, or use to target someone with a scam.",
-  coworker: "👀 <strong>Rekan Kerja:</strong> you work on the same team, paid by the same Singapore client — and you still cannot peek at a colleague's salary or THR. No comparison, no social tax, no awkwardness. Your own pay is in the Employee view.",
-  employer: "🏢 <strong>Employer (klien Singapura):</strong> you created this batch, so the ACL lets you decrypt every balance and the total. Nobody outside this view can.",
+  public: "🌐 <strong>Public:</strong> you see the batch exists, covers 5 people, and its commitment. Every salary + THR is an FHE ciphertext — nothing to read, rank, or use to target someone with a scam.",
+  coworker: "👀 <strong>Coworker:</strong> you work on the same team, paid by the same Singapore client — and you still cannot peek at a colleague's salary or THR. No comparison, no social tax, no awkwardness. Your own pay is in the Employee view.",
+  employer: "🏢 <strong>Employer (Singapore client):</strong> you created this batch, so the ACL lets you decrypt every balance and the total. Nobody outside this view can.",
   employee: "👤 <strong>Employee:</strong> you decrypt <em>only your own</em> salary + THR. Colleagues' pay stays ciphertext — even inside the same batch. Claim when ready; the registry records a hash, not your name or amount.",
   bank: "🏦 <strong>Bank / Auditor:</strong> selective disclosure. An employee can share proof of <em>their own</em> income in one click (mortgage/KPR, tax/NPWP) — the bank sees one salary, not the team, not the history. Separately, the employer can grant a company auditor this one batch only.",
 };
@@ -836,3 +836,75 @@ function agentDecide(approved) {
 $("agentRunBtn").addEventListener("click", runAgent);
 $("agentApproveBtn").addEventListener("click", () => agentDecide(true));
 $("agentRejectBtn").addEventListener("click", () => agentDecide(false));
+
+// ---- Real FHE live panel (browser SDK, lazy-loaded bundle) ----
+let fheBundlePromise = null;
+let fheBatchId = null;
+function loadFheBundle() {
+  if (window.VeilFhevm) return Promise.resolve(window.VeilFhevm);
+  if (!fheBundlePromise) {
+    fheBundlePromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "fhevm-bundle.js?v=20261221i";
+      s.onload = () => window.VeilFhevm ? resolve(window.VeilFhevm)
+        : reject(new Error("FHE bundle loaded but VeilFhevm is missing"));
+      s.onerror = () => reject(new Error("Could not load the Zama SDK bundle"));
+      document.head.appendChild(s);
+    });
+  }
+  return fheBundlePromise;
+}
+function fheStatus(html) { $("fheLiveStatus").innerHTML = html; }
+async function fhePrecheck() {
+  const eth = ethProvider();
+  if (!eth) { fheStatus("<p>⚠️ No browser wallet found. Install MetaMask or Rabby, then reload.</p>"); return null; }
+  if (!walletAccount) { fheStatus("<p>⚠️ Connect your wallet first (header button), on BSC testnet.</p>"); return null; }
+  if (currentChainId !== BSC_TESTNET.chainId) {
+    fheStatus("<p>⚠️ Wrong network — click <strong>Switch to BSC Testnet</strong> in the header first.</p>");
+    return null;
+  }
+  const balHex = await eth.request({ method: "eth_getBalance", params: [walletAccount, "latest"] });
+  if (BigInt(balHex) === 0n) {
+    fheStatus("<p>⚠️ Your wallet has 0 tBNB. This testnet flow needs a little tBNB for gas — "
+      + "claim it free from the <a href='https://www.bnbchain.org/en/testnet-faucet' target='_blank' rel='noopener'>"
+      + "official BNB Chain faucet</a>, then try again.</p>");
+    return null;
+  }
+  return eth;
+}
+$("fheFundBtn").addEventListener("click", async () => {
+  const eth = await fhePrecheck(); if (!eth) return;
+  const amount = $("fheAmount").value.trim();
+  if (!/^\d+$/.test(amount) || BigInt(amount) === 0n) { fheStatus("<p>⚠️ Enter a positive whole amount.</p>"); return; }
+  $("fheFundBtn").disabled = true;
+  try {
+    fheStatus("<p>⏳ Loading the official Zama SDK bundle…</p>");
+    const sdk = await loadFheBundle();
+    const r = await sdk.encryptAndFund(eth, walletAccount, amount,
+      (m) => fheStatus("<p>⏳ " + m + "</p>"));
+    fheBatchId = r.batchId;
+    $("fheDecryptBtn").disabled = false;
+    fheStatus("<p>✅ Encrypted salary funded on BSC testnet.</p>"
+      + "<p>Batch: <span class='mono'>" + r.batchId + "</span><br>"
+      + "createBatch: <a href='https://testnet.bscscan.com/tx/" + r.createTx + "' target='_blank' rel='noopener'>" + r.createTx.slice(0, 12) + "…</a> · "
+      + "fundEmployee: <a href='https://testnet.bscscan.com/tx/" + r.fundTx + "' target='_blank' rel='noopener'>" + r.fundTx.slice(0, 12) + "…</a><br>"
+      + "Encrypted handle: <span class='mono'>" + r.handle + "</span></p>"
+      + "<p>Now decrypt it back — only your wallet can.</p>");
+  } catch (e) {
+    fheStatus("<p>⚠️ " + (e && e.message ? e.message : "Encryption failed") + "</p>");
+  } finally { $("fheFundBtn").disabled = false; }
+});
+$("fheDecryptBtn").addEventListener("click", async () => {
+  const eth = await fhePrecheck(); if (!eth || !fheBatchId) return;
+  $("fheDecryptBtn").disabled = true;
+  try {
+    const sdk = await loadFheBundle();
+    const r = await sdk.decryptMyBalance(eth, walletAccount, fheBatchId,
+      (m) => fheStatus("<p>⏳ " + m + "</p>"));
+    fheStatus("<p>🔓 Decrypted balance: <strong>" + Number(r.value).toLocaleString("en-US")
+      + "</strong> (smallest unit) — recovered through the Zama relayer with your EIP-712 permit. "
+      + "Nobody else can read this value from the chain.</p>");
+  } catch (e) {
+    fheStatus("<p>⚠️ " + (e && e.message ? e.message : "Decryption failed") + "</p>");
+  } finally { $("fheDecryptBtn").disabled = false; }
+});
