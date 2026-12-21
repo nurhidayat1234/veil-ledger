@@ -1,1 +1,55 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","rewrites":[{"destination":"/frontend/index.html","source":"/"},{"destination":"/frontend/style.css","source":"/style.css"},{"destination":"/frontend/app.js","source":"/app.js"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "destination": "/frontend/index.html",
+      "source": "/"
+    },
+    {
+      "destination": "/frontend/style.css",
+      "source": "/style.css"
+    },
+    {
+      "destination": "/frontend/app.js",
+      "source": "/app.js"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/app.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/style.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/frontend/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    }
+  ]
+}
