@@ -318,3 +318,15 @@ footer{margin-top:2.4rem;border-radius:18px}
 
 .brand-home{background:none;border:none;cursor:pointer;font:inherit;color:inherit;display:flex;align-items:center;gap:.5rem;padding:0}
 .brand-home:hover{opacity:.85}
+
+/* Typography — exchange-style sans (free Inter, tight bold headlines, tabular figures) */
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-feature-settings:"cv11","ss01";letter-spacing:-.011em}
+h1,h2,h3,.brand{font-family:"Inter",system-ui,sans-serif;letter-spacing:-.035em;font-weight:800}
+.hero h1{font-weight:900;letter-spacing:-.045em;line-height:1.02}
+section h2{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.12}
+.eyebrow,.mock-row.head,.badge{letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.hero-stats strong,.stat strong{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.03em}
+.btn{font-weight:600;letter-spacing:-.01em}
+.nav-links a{font-weight:500;letter-spacing:-.01em}
+p,li,td,th{font-variant-numeric:tabular-nums}
