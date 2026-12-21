@@ -924,29 +924,29 @@ $("fheDecryptBtn").addEventListener("click", async () => {
     d.type = "button"; d.className = "pager-dot"; d.title = pg.dataset.pageLabel;
     d.setAttribute("aria-label", "Go to " + pg.dataset.pageLabel);
     d.addEventListener("click", () => show(i));
-    dotsBox.appendChild(d);
+    if (dotsBox) dotsBox.appendChild(d);
   });
-  const dots = Array.from(dotsBox.children);
+  const dots = dotsBox ? Array.from(dotsBox.children) : [];
   function syncHeights() {
     const h = document.querySelector(".nav").offsetHeight;
-    const p = document.querySelector(".pager").offsetHeight;
+    const pagerEl = document.querySelector(".pager"); const p = pagerEl ? pagerEl.offsetHeight : 0;
     document.documentElement.style.setProperty("--chrome-h", (h + p) + "px");
   }
   function show(i, pushHash) {
     cur = Math.max(0, Math.min(pages.length - 1, i));
     pages.forEach((pg, j) => pg.classList.toggle("is-current", j === cur));
     dots.forEach((d, j) => d.classList.toggle("is-on", j === cur));
-    label.textContent = (cur + 1) + " / " + pages.length + " · " + pages[cur].dataset.pageLabel;
-    $("pagerPrev").disabled = cur === 0;
-    $("pagerNext").disabled = cur === pages.length - 1;
+    if (label) label.textContent = (cur + 1) + " / " + pages.length + " · " + pages[cur].dataset.pageLabel;
+    if ($("pagerPrev")) $("pagerPrev").disabled = cur === 0;
+    if ($("pagerNext")) $("pagerNext").disabled = cur === pages.length - 1;
     pages[cur].scrollTop = 0;
     if (pushHash !== false && pages[cur].id) history.replaceState(null, "", "#" + pages[cur].id);
     syncHeights();
   }
-  $("pagerPrev").addEventListener("click", () => show(cur - 1));
+  if ($("pagerPrev")) $("pagerPrev").addEventListener("click", () => show(cur - 1));
   const brandHome = $("brandHome");
   if (brandHome) brandHome.addEventListener("click", () => show(0));
-  $("pagerNext").addEventListener("click", () => show(cur + 1));
+  if ($("pagerNext")) $("pagerNext").addEventListener("click", () => show(cur + 1));
   document.addEventListener("keydown", (e) => {
     if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
     if (e.key === "ArrowRight" || e.key === "PageDown") show(cur + 1);
