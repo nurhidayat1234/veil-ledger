@@ -315,3 +315,6 @@ footer{margin-top:2.4rem;border-radius:18px}
   .pager-btn{padding:.45rem .85rem;font-size:.9rem}
   .pager-dots{gap:.38rem}.pager-dot{width:9px;height:9px}
 }
+
+.brand-home{background:none;border:none;cursor:pointer;font:inherit;color:inherit;display:flex;align-items:center;gap:.5rem;padding:0}
+.brand-home:hover{opacity:.85}

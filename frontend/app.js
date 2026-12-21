@@ -944,6 +944,8 @@ $("fheDecryptBtn").addEventListener("click", async () => {
     syncHeights();
   }
   $("pagerPrev").addEventListener("click", () => show(cur - 1));
+  const brandHome = $("brandHome");
+  if (brandHome) brandHome.addEventListener("click", () => show(0));
   $("pagerNext").addEventListener("click", () => show(cur + 1));
   document.addEventListener("keydown", (e) => {
     if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
