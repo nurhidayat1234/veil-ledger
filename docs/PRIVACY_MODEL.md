@@ -12,7 +12,7 @@ Confidentiality is essential to the product, not a feature toggle.
 | Employee | ✅ own balance only | ❌ | Own | ✅ |
 | Employer | ✅ own batch | ✅ own batch | Own team | ✅ |
 | Bank / KPR / tax viewer | ✅ one employee, one batch, employee-granted | ❌ | That employee | ✅ |
-| Company auditor | ✅ one employer-granted batch | ✅ that batch | That batch | ✅ |
+| Company auditor | ❌ individual pay stays ciphertext | ✅ total of one granted batch | That batch | ✅ |
 | AI payroll agent | ❌ commitments + rule metadata only | ❌ | Roster names/addresses in app only | ✅ |
 
 ## How each guarantee is enforced
@@ -24,7 +24,7 @@ Confidentiality is essential to the product, not a feature toggle.
 - **Decryption rights are per-handle ACL grants** (`FHE.allow` / `FHE.allowThis`):
   employee → own balance; employer → own batch; `grantIncomeViewer` → one viewer, one
   employee, one batch (proof of income for bank mortgage/KPR or tax/NPWP reporting);
-  `grantAuditor` → one auditor, one batch. There is no "view all" role.
+  `grantAuditor` → one auditor, one batch **total only** (never per-employee handles). There is no "view all" role. Later funding re-grants fresh total/balance handles to recorded auditors/income viewers.
 - **Public verification without exposure.** `VeilLedgerRegistry` on BSC testnet anchors
   `commitmentRoot` (hash of the canonical payroll list), `employeeCount` and claim hashes.
   Anyone can check a batch was committed before claims settled, and that each claim hash
@@ -59,8 +59,9 @@ Confidentiality is essential to the product, not a feature toggle.
 - **Employer knows what they paid.** FHE protects employees from the public and each other,
   not from the payer. Bank/auditor disclosure is consent-based by design.
 - **`uint64` range.** Amounts are base units (e.g. cents) and must fit in `uint64`.
-- **Demo simulation.** In the static demo, ciphertext handles and decryption are simulated
-  and labelled; commitments/claim hashes are real SHA-256. Production decryption runs
-  through the Zama relayer against BSC testnet contracts (next build step).
+- **Demo simulation.** Only the perspective switcher replays decryption locally (labelled).
+  Real encrypt → fund → user-decrypt, multi-employee totals, proof-of-income and
+  auditor total-only disclosure are proven through the Zama relayer on BSC testnet
+  (`docs/ZAMA_E2E_PROOF.md`).
 - **Not legal/tax advice.** Proof-of-income disclosure supports KPR/tax workflows; acceptance
   by a specific bank or tax office is their decision.

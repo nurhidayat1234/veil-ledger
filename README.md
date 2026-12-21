@@ -71,7 +71,7 @@ Usefulness, Demo and Originality.
 | Employee | Own salary + THR | Anyone else's pay, batch total |
 | Employer | Own batch balances + total | Other employers' batches |
 | Bank / tax viewer | One employee, one batch (employee-granted) | Team, total, other batches |
-| Company auditor | One employer-granted batch | Every other batch |
+| Company auditor | Batch **total** of one employer-granted batch | Individual salaries, every other batch |
 
 Full model, verification paths and honest limits: [`docs/PRIVACY_MODEL.md`](docs/PRIVACY_MODEL.md).
 
@@ -104,13 +104,14 @@ registered-address list while amounts stay FHE ciphertexts end to end.
 
 | Layer | Status |
 |---|---|
-| `contracts/fhevm/ConfidentialPayroll.sol` vs official `@fhevm/solidity@0.14.9` (`ZamaMultiChainConfig`, routes to BSC testnet 97; `ZamaBscConfig` family) | ✅ Real — compiles (`npm run compile:fhevm`, 5,370-byte bytecode) |
+| `contracts/fhevm/ConfidentialPayroll.sol` vs official `@fhevm/solidity@0.14.9` (`ZamaMultiChainConfig`, routes to BSC testnet 97; `ZamaBscConfig` family) | ✅ Real — compiles (`npm run compile:fhevm`, 5,799-byte bytecode) |
 | `contracts/bsc/VeilLedgerRegistry.sol` + Foundry tests | ✅ Real — **13/13 tests pass** (`forge test`) |
-| BSC testnet deploy script (chain 97, key from env) | ✅ Real — **deployed 21 Dec 2026**: Registry `0x2151aa33a663315b08A1Ca9f4e1d5b276dcf11AC`, ConfidentialPayroll `0x1963A14Bf10d9A869c9622d3944adf3F06f8752A` (BSC testnet 97) |
+| BSC testnet deploy script (chain 97, key from env) | ✅ Real — **deployed 21 Dec 2026**: Registry `0x2151aa33a663315b08A1Ca9f4e1d5b276dcf11AC`, ConfidentialPayroll `0xcef221e992361822b6c1457ecbe8bc5fb449a296` (BSC testnet 97; first version `0x1963A14Bf10d9A869c9622d3944adf3F06f8752A`) |
 | SHA-256 batch commitment + claim hashes in demo (WebCrypto) | ✅ Real |
 | AI payroll agent in demo (anomaly checks + human approval gate) | ✅ Real rule-based agent in-browser — **not an LLM**, holds no funds, executes nothing; checks registered address / change band / duplicates / double batch on metadata only, never amounts |
 | Connect Wallet + Switch to BSC Testnet + ownership signature (ecrecover) | ✅ Real (EIP-1193/EIP-6963, read-only + free signature) |
 | Zama relayer encrypt → fund → user-decrypt on BSC testnet (`@fhevm/sdk@0.14.10`, `bscTestnet` preset) | ✅ Real — proven 21 Dec 2026: salary 12,500,000 encrypted, funded (tx `0x4d6f68…9ec`), decrypted back exact match. Evidence: `docs/ZAMA_E2E_PROOF.md`, script `scripts/zama-e2e.mjs` |
+| Multi-employee batch + proof of income + auditor total-only (`scripts/zama-features-134.mjs`) | ✅ Real — proven 21 Dec 2026: 3 salaries encrypted, `FHE.add` total decrypted **37,550,000** exact; bank decrypted one salary **12,500,000** after `grantIncomeViewer`, stranger rejected by ACL; auditor decrypted total **37,550,000** after `grantAuditor`, individual salary rejected by ACL. Evidence: `docs/ZAMA_E2E_PROOF.md` |
 | Browser encrypt & fund + decrypt buttons (official `@fhevm/sdk` bundled locally, lazy-loaded) | ✅ Real — encrypt preview proven in-browser via relayer 21 Dec 2026; fund/decrypt need the visitor's wallet + a little tBNB |
 | Ciphertext handles, FHE flow animation, per-perspective decryption in demo switcher | 🧪 Simulated locally, labelled in-page |
 | Payroll data (names, salaries, THR) | 🧪 Fictional sample data |

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261221o">
+<link rel="stylesheet" href="style.css?v=20261221p">
 </head>
 <body>
 <div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
@@ -16,7 +16,7 @@
 <header class="nav">
   <button class="brand brand-home" id="brandHome" type="button" title="Back to home" aria-label="VeilLedger home"><span class="veil-mark" aria-hidden="true"></span> Veil<span class="accent">Ledger</span></button>
   <nav class="nav-links">
-    <a href="#how">How it works</a><a href="#agent">AI agent</a><a href="#real-fhe">Real FHE</a><a href="#demo">Live demo</a><a href="#privacy">Privacy</a>
+    <a href="#how">How it works</a><a href="#agent">AI agent</a><a href="#real-fhe">Real FHE</a><a href="#auditor">Auditor</a><a href="#demo">Live demo</a><a href="#privacy">Privacy</a>
   </nav>
   <span class="badge badge-track">Zama FHEVM track</span>
   <div class="wallet-box">
@@ -140,7 +140,7 @@
     <p class="muted">Not a mock: on 21 Dec 2026 a sample salary was encrypted with the official Zama
       relayer SDK (<code>@fhevm/sdk@0.14.10</code>, relayer <code>relayer.testnet.zama.org</code>,
       <code>bscTestnet</code> preset), funded on the deployed
-      <a href="https://testnet.bscscan.com/address/0x1963A14Bf10d9A869c9622d3944adf3F06f8752A" target="_blank" rel="noopener">ConfidentialPayroll</a>
+      <a href="https://testnet.bscscan.com/address/0xcef221e992361822b6c1457ecbe8bc5fb449a296" target="_blank" rel="noopener">ConfidentialPayroll</a>
       contract, and user-decrypted back through the relayer with an EIP-712 permit.
       The decrypted value matched the encrypted salary exactly.</p>
     <div class="real-sim">
@@ -170,6 +170,31 @@
       </div>
       <div id="fheLiveStatus" aria-live="polite"></div>
     </div>
+  </section>
+
+
+<section id="auditor" class="panel">
+    <p class="eyebrow">Selective disclosure · proven on BSC testnet</p>
+    <h2>Auditor sees the total. Bank sees one salary. Nobody sees the rest.</h2>
+    <p class="section-sub">All three flows below ran for real on 21 Dec 2026 against the current
+      <a href="https://testnet.bscscan.com/address/0xcef221e992361822b6c1457ecbe8bc5fb449a296" target="_blank" rel="noopener">ConfidentialPayroll</a>
+      contract through the official Zama relayer — including the rejections.</p>
+    <div class="grid-3">
+      <article class="card"><h3>👥 Multi-employee batch</h3><ul>
+        <li>3 salaries encrypted individually: 12,500,000 · 9,800,000 · 15,250,000</li>
+        <li>fundEmployee txs: <a href="https://testnet.bscscan.com/tx/0x79182ad1a36ca5f5541eb7127a13c1ffc13480733b8068969c9b0e82bbb74a56" target="_blank" rel="noopener">1</a> · <a href="https://testnet.bscscan.com/tx/0x4ccae21ed0025d255ea74ee16dbfe69f8ef4249da8eaa1ab2db75d0313fbc3cd" target="_blank" rel="noopener">2</a> · <a href="https://testnet.bscscan.com/tx/0x262bf3de8a4ea89034914df014d793bb3ad7ad7e0f39f6dcc3097e0a017ae2db" target="_blank" rel="noopener">3</a></li>
+        <li>Batch total computed on ciphertexts with <code>FHE.add</code>, user-decrypted: <strong>37,550,000</strong> — exact sum</li></ul></article>
+      <article class="card"><h3>🏦 One-click proof of income</h3><ul>
+        <li>Employee grants one bank address: <a href="https://testnet.bscscan.com/tx/0xbe34868d1e4519834daa4670f7494f283554aa3040674212dbcc5a9d58b275d3" target="_blank" rel="noopener">grantIncomeViewer tx</a></li>
+        <li>Bank user-decrypts that one salary: <strong>12,500,000</strong> — exact</li>
+        <li>A stranger attempting the same decrypt is <strong>rejected by the ACL</strong>: “not authorized to decrypt handle”</li></ul></article>
+      <article class="card"><h3>🧾 Auditor: total only</h3><ul>
+        <li>Employer grants auditor for this batch only: <a href="https://testnet.bscscan.com/tx/0x10bba624300f69cef7d4afdb26281836c2fcaa598cf603724365d586ecf79cfa" target="_blank" rel="noopener">grantAuditor tx</a></li>
+        <li>Auditor user-decrypts the batch total: <strong>37,550,000</strong> — exact</li>
+        <li>Auditor attempting an individual salary is <strong>rejected by the ACL</strong> — per-person pay stays ciphertext</li></ul></article>
+    </div>
+    <p class="muted small">Sample people, salaries and actor wallets are fictional testnet accounts. ACL grants are
+      persistent for a handle (FHEVM has no revoke), so grants are deliberate and scoped: one batch, one viewer.</p>
   </section>
 
 <section id="demo" class="panel demo">
@@ -306,6 +331,6 @@
   <span class="muted">Demo data is fictional. No real funds, no mainnet.</span>
 </footer>
 
-<script src="app.js?v=20261221o"></script>
+<script src="app.js?v=20261221p"></script>
 </body>
 </html>

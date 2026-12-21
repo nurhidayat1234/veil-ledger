@@ -8,7 +8,7 @@ Deadline: **16 Jan 2027, 06:59 WIB**. Do not submit/post anything without the ow
 - [x] Live demo URL: https://veil-ledger-pi.vercel.app (Vercel Hobby, verified opens 21 Dec 2026)
 - [ ] X post URL: `____________________` (draft below — post only on owner's word)
 - [ ] Demo video URL: `____________________` (outline below, ~2 minutes)
-- [x] Deployed `ConfidentialPayroll` (BSC testnet 97): `0x1963A14Bf10d9A869c9622d3944adf3F06f8752A` (tx `0xd3a668aa54da48bc660244c2644be451ec6d9b88de7d73609d130ba619ed90d4`, 21 Dec 2026)
+- [x] Deployed `ConfidentialPayroll` (BSC testnet 97): current `0xcef221e992361822b6c1457ecbe8bc5fb449a296` (deploy tx `0x01121f4be7f428c874552c7aafc22836831ef2e69f614e91a11157db58236deb`, auditor total-only); first version `0x1963A14Bf10d9A869c9622d3944adf3F06f8752A` (tx `0xd3a668aa54da48bc660244c2644be451ec6d9b88de7d73609d130ba619ed90d4`, 21 Dec 2026)
 - [x] Deployed `VeilLedgerRegistry` (BSC testnet 97): `0x2151aa33a663315b08A1Ca9f4e1d5b276dcf11AC` (tx `0x3c749e483b2c9108bffcd74921565e881031ce0916b05878301ca4fe3ae8b853`, 21 Dec 2026)
 - [ ] Track selected on HackQuest: Zama — Confidential Onchain Finance
 
@@ -16,7 +16,7 @@ Deadline: **16 Jan 2027, 06:59 WIB**. Do not submit/post anything without the ow
 
 - [ ] `forge test` green (13/13) and `npm run compile:fhevm` green on a clean clone
 - [x] Contracts deployed to BSC testnet; addresses added to README (demo footer still pending)
-- [x] Relayer SDK wired: real encrypt → fund → user-decrypt proven on BSC testnet 21 Dec 2026 (docs/ZAMA_E2E_PROOF.md); browser encrypt/fund/decrypt buttons live in demo (wallet + tBNB needed); income-proof grant demo still open
+- [x] Relayer SDK wired: real encrypt → fund → user-decrypt proven on BSC testnet 21 Dec 2026 (docs/ZAMA_E2E_PROOF.md); browser encrypt/fund/decrypt buttons live in demo (wallet + tBNB needed); multi-employee batch, proof-of-income grant and auditor total-only proven 21 Dec 2026 (scripts/zama-features-134.mjs)
 - [ ] Demo tested on mobile viewport; no console errors
 - [ ] README "real vs simulated" table updated to match final state (stay honest)
 - [ ] No keys/secrets in repo (`git grep -i private_key` only hits env-var names)

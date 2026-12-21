@@ -12,7 +12,8 @@ import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 ///      Decryption rights are granted per handle through the FHEVM ACL:
 ///        - the employee can decrypt only their own balance,
 ///        - the employer can decrypt balances in batches they created,
-///        - an auditor can decrypt only the batches explicitly granted.
+///        - an auditor can decrypt only the TOTAL of batches explicitly granted,
+///        - a bank/viewer granted by the employee can decrypt that one balance.
 ///      Everyone else sees that a batch exists and its public commitment root.
 ///      Amounts are denominated in the smallest unit of the payroll asset
 ///      (e.g. cents / token base units) and must fit in uint64.
@@ -37,6 +38,9 @@ contract ConfidentialPayroll is ZamaMultiChainConfig {
     mapping(bytes32 batchId => mapping(address employee => bool)) private _funded;
     mapping(bytes32 batchId => address[]) private _employees;
     mapping(bytes32 batchId => mapping(address auditor => bool)) private _auditors;
+    mapping(bytes32 batchId => address[]) private _auditorList;
+    mapping(bytes32 batchId => mapping(address employee => address[])) private _incomeViewers;
+    mapping(bytes32 batchId => mapping(address employee => mapping(address viewer => bool))) private _isIncomeViewer;
 
     event BatchCreated(bytes32 indexed batchId, address indexed employer, bytes32 commitmentRoot);
     event EmployeeFunded(bytes32 indexed batchId, address indexed employee);
@@ -106,28 +110,37 @@ contract ConfidentialPayroll is ZamaMultiChainConfig {
         FHE.allow(updated, msg.sender);
         FHE.allowThis(batch.total);
         FHE.allow(batch.total, msg.sender);
+        // Handles change on every FHE.add, so re-grant the fresh handles to
+        // previously approved auditors (total only) and income viewers
+        // (this employee's balance only).
+        address[] storage auditors = _auditorList[batchId];
+        for (uint256 i = 0; i < auditors.length; ++i) {
+            FHE.allow(batch.total, auditors[i]);
+        }
+        address[] storage viewers = _incomeViewers[batchId][employee];
+        for (uint256 i = 0; i < viewers.length; ++i) {
+            FHE.allow(updated, viewers[i]);
+        }
 
         emit EmployeeFunded(batchId, employee);
     }
 
-    /// @notice Grant an auditor decryption rights for ONE batch only
-    ///         (selective disclosure): the batch total and each employee
-    ///         balance in that batch. Other batches stay invisible.
+    /// @notice Grant an auditor decryption rights for ONE batch total only
+    ///         (selective disclosure). The auditor can verify the batch
+    ///         total, but individual employee balances in that batch stay
+    ///         ciphertext to them: no per-employee handle is ever allowed.
     /// @dev FHEVM ACL grants are persistent for a handle; there is no revoke.
-    ///      Grant deliberately, per batch, after funding is complete.
+    ///      Grant deliberately, per batch. Later funding re-grants the new
+    ///      total handle to recorded auditors automatically.
     function grantAuditor(bytes32 batchId, address auditor) external onlyEmployer(batchId) {
         if (auditor == address(0)) revert ZeroAddress();
         Batch storage batch = _batches[batchId];
-        _auditors[batchId][auditor] = true;
+        if (!_auditors[batchId][auditor]) {
+            _auditors[batchId][auditor] = true;
+            _auditorList[batchId].push(auditor);
+        }
         if (FHE.isInitialized(batch.total)) {
             FHE.allow(batch.total, auditor);
-        }
-        address[] storage employees = _employees[batchId];
-        for (uint256 i = 0; i < employees.length; ++i) {
-            euint64 balance = _balances[batchId][employees[i]];
-            if (FHE.isInitialized(balance)) {
-                FHE.allow(balance, auditor);
-            }
         }
         emit AuditorGranted(batchId, auditor);
     }
@@ -143,6 +156,10 @@ contract ConfidentialPayroll is ZamaMultiChainConfig {
         if (viewer == address(0)) revert ZeroAddress();
         euint64 balance = _balances[batchId][msg.sender];
         if (!FHE.isInitialized(balance)) revert NotFunded(batchId, msg.sender);
+        if (!_isIncomeViewer[batchId][msg.sender][viewer]) {
+            _isIncomeViewer[batchId][msg.sender][viewer] = true;
+            _incomeViewers[batchId][msg.sender].push(viewer);
+        }
         FHE.allow(balance, viewer);
         emit IncomeViewerGranted(batchId, msg.sender, viewer);
     }
@@ -170,6 +187,10 @@ contract ConfidentialPayroll is ZamaMultiChainConfig {
 
     function isAuditor(bytes32 batchId, address account) external view returns (bool) {
         return _auditors[batchId][account];
+    }
+
+    function isIncomeViewer(bytes32 batchId, address employee, address viewer) external view returns (bool) {
+        return _isIncomeViewer[batchId][employee][viewer];
     }
 
     function employeesOf(bytes32 batchId) external view returns (address[] memory) {

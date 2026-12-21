@@ -6,7 +6,7 @@ import { createPublicClient, createWalletClient, custom, http, keccak256, toByte
 import { bscTestnet as fheChain, sepolia as sepoliaFheChain } from "@fhevm/sdk/chains";
 import { createFhevmClient, initFhevmRuntime, setFhevmRuntimeConfig } from "@fhevm/sdk/viem";
 
-const CONTRACT = "0x1963A14Bf10d9A869c9622d3944adf3F06f8752A";
+const CONTRACT = "0xcef221e992361822b6c1457ecbe8bc5fb449a296";
 const RPC = "https://data-seed-prebsc-1-s1.binance.org:8545";
 const chain = {
   id: 97, name: "BNB Smart Chain Testnet",

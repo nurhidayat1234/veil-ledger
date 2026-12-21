@@ -23,7 +23,7 @@ testnet. This is not a simulation.
 ## Proof run (Node, official SDK, deployed contract)
 
 Script: `scripts/zama-e2e.mjs` (key from `DEPLOYER_KEY_FILE`, never printed).
-Contract: `ConfidentialPayroll` `0x1963A14Bf10d9A869c9622d3944adf3F06f8752A`
+Contract (first version): `ConfidentialPayroll` `0x1963A14Bf10d9A869c9622d3944adf3F06f8752A`
 on BSC testnet. Employer: deployer wallet
 `0x09cd1B98D9d87D434f73Cf82D57b138Da22e33ab`. Sample employee:
 `0x31818C111d94a32a78ed6F751f814c9c733829D9`. Sample salary: 12,500,000
@@ -55,3 +55,37 @@ on BSC testnet. Employer: deployer wallet
   on BSC testnet with a little tBNB. The demo's perspective switcher
   still replays decryption locally (labelled).
 - Sample people/salaries are fictional. Testnet only, no real funds.
+
+## Features 1/3/4 proof run (21 Dec 2026, current contract)
+
+Contract change first: `grantAuditor` previously also allowed per-employee
+balances; it now allows the batch **total handle only**, and later funding
+re-grants fresh total/balance handles to recorded auditors/income viewers.
+Compiled with solc (`npm run compile:fhevm`, 5,799-byte bytecode) and
+deployed as the current `ConfidentialPayroll`
+`0xcef221e992361822b6c1457ecbe8bc5fb449a296`
+(deploy tx `0x01121f4be7f428c874552c7aafc22836831ef2e69f614e91a11157db58236deb`).
+Script: `scripts/zama-features-134.mjs`. Actors are ephemeral testnet
+wallets; salaries fictional.
+
+**Feature 3 — multi-employee encrypted batch.** createBatch tx
+`0x3c155d8d564d9ba389487a4990e3a6a48d5a1878c84411200bfa537262e354f6`.
+Three salaries encrypted via relayer and funded: 12,500,000
+(tx `0x79182ad1a36ca5f5541eb7127a13c1ffc13480733b8068969c9b0e82bbb74a56`),
+9,800,000 (tx `0x4ccae21ed0025d255ea74ee16dbfe69f8ef4249da8eaa1ab2db75d0313fbc3cd`),
+15,250,000 (tx `0x262bf3de8a4ea89034914df014d793bb3ad7ad7e0f39f6dcc3097e0a017ae2db`).
+Batch total accumulated on ciphertexts with `FHE.add`; employer
+user-decrypted the total: **37,550,000**, exact sum.
+
+**Feature 4 — auditor total only.** grantAuditor tx
+`0x10bba624300f69cef7d4afdb26281836c2fcaa598cf603724365d586ecf79cfa`.
+Auditor user-decrypted the batch total: **37,550,000**, exact. Auditor
+attempting an individual employee balance was rejected by the relayer ACL:
+"not authorized to decrypt handle".
+
+**Feature 1 — one-click proof of income.** Employee called
+grantIncomeViewer for a bank address, tx
+`0xbe34868d1e4519834daa4670f7494f283554aa3040674212dbcc5a9d58b275d3`.
+Bank user-decrypted that employee's salary: **12,500,000**, exact. A
+stranger attempting the same handle was rejected by the ACL:
+"not authorized to decrypt handle".

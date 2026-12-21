@@ -187,7 +187,7 @@ const BSC_TESTNET = {
   blockExplorerUrls: ["https://testnet.bscscan.com"],
 };
 const REGISTRY = "0x2151aa33a663315b08A1Ca9f4e1d5b276dcf11AC";
-const PAYROLL = "0x1963A14Bf10d9A869c9622d3944adf3F06f8752A";
+const PAYROLL = "0xcef221e992361822b6c1457ecbe8bc5fb449a296";
 const EXPLORER = "https://testnet.bscscan.com/address/";
 
 // Provider selection (EIP-6963): when several wallet extensions are
@@ -911,7 +911,7 @@ $("fheDecryptBtn").addEventListener("click", async () => {
 
 // ---- One page at a time: full-viewport paging, no long scroll ----
 (function paging() {
-  const labels = ["Overview", "How it works", "AI agent", "Real FHE", "Live demo", "Why unique", "Privacy model", "Architecture"];
+  const labels = ["Overview", "How it works", "AI agent", "Real FHE", "Auditor", "Live demo", "Why unique", "Privacy model", "Architecture"];
   const pages = Array.from(document.querySelectorAll("main > section"));
   const footer = document.querySelector("footer");
   if (footer && pages.length) pages[pages.length - 1].appendChild(footer);
