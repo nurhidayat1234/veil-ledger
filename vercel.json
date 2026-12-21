@@ -57,5 +57,6 @@
     }
   ],
   "installCommand": "npm install",
-  "buildCommand": "npm run build:fhevm-bundle"
+  "buildCommand": "npm run build:fhevm-bundle",
+  "outputDirectory": "."
 }
