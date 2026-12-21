@@ -24,6 +24,8 @@ report (NPWP), a visa. Today that means screenshots and PDFs that expose everyth
 
 ## The solution
 
+**Live demo:** https://veil-ledger-pi.vercel.app · **Repo:** https://github.com/nurhidayat1234/veil-ledger
+
 **Scenario in the demo: 🇮🇩 Tim Remote Jakarta × 🇸🇬 Klien Singapura** — a Jakarta remote team
 paid December payroll + THR/bonus in USDT by a Singapore client.
 

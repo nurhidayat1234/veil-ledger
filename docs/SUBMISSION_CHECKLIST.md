@@ -4,8 +4,8 @@ Deadline: **16 Jan 2027, 06:59 WIB**. Do not submit/post anything without the ow
 
 ## Required links (fill in as they go live)
 
-- [ ] GitHub repo URL: `____________________` (this repo, pushed)
-- [ ] Live demo URL: `____________________` (static `frontend/`, any static host)
+- [x] GitHub repo URL: https://github.com/nurhidayat1234/veil-ledger (public, pushed 21 Dec 2026)
+- [x] Live demo URL: https://veil-ledger-pi.vercel.app (Vercel Hobby, verified opens 21 Dec 2026)
 - [ ] X post URL: `____________________` (draft below — post only on owner's word)
 - [ ] Demo video URL: `____________________` (outline below, ~2 minutes)
 - [x] Deployed `ConfidentialPayroll` (BSC testnet 97): `0x1963A14Bf10d9A869c9622d3944adf3F06f8752A` (tx `0xd3a668aa54da48bc660244c2644be451ec6d9b88de7d73609d130ba619ed90d4`, 21 Dec 2026)
@@ -54,7 +54,5 @@ Deadline: **16 Jan 2027, 06:59 WIB**. Do not submit/post anything without the ow
 - Keep every claim honest: label simulated parts until relayer wiring lands.
 
 ## GitHub + Vercel status (21 Dec 2026)
-- Repo target: `nurhidayat1234/veil-ledger` (public). Push package prepared: 18 text files, 73 KB, secret-scanned clean (only `PRIVATE_KEY=0x...` placeholders and public tx hashes); `.secrets/`, `node_modules/`, `out/`, `cache/`, `broadcast/`, `artifacts/` excluded; PNG screenshots excluded from snapshot push (binary).
-- Blocker: Muse GitHub App cannot create repositories (`403 Resource not accessible by integration`). Once the empty public repo `veil-ledger` exists and is selected for the Muse GitHub App, push with the prepared manifest, then record the repo URL here and in README.
-- `vercel.json` added at repo root: rewrites `/`, `/style.css`, `/app.js` to `frontend/` so Vercel import works with default root directory, no build command. Local demo verified HTTP 200.
-- Blocker: Vercel connector not connected yet. After connecting Vercel and importing the GitHub repo (framework preset: Other, root directory: repo root), record the production `*.vercel.app` URL here and in README.
+- Repo public: https://github.com/nurhidayat1234/veil-ledger (created in owner Chrome, added to Muse GitHub App installation, 17 files pushed, commit f77822c).
+- Demo live: https://veil-ledger-pi.vercel.app (Vercel Hobby team winkey-s-projects, preset Other, root ./, vercel.json rewrites to frontend/; verified opens showing VeilLedger).
