@@ -41,7 +41,7 @@
       <div><strong>BSC testnet · 97</strong><span>FHEVM + registry, one chain</span></div>
     </div>
     <div id="walletPanel" class="wallet-panel" aria-live="polite" hidden></div>
-    <p class="muted small wallet-hint">Connect your wallet to verify the deployed contracts on BSC testnet — read-only, no transaction, no signature.</p>
+    <p class="muted small wallet-hint">Connect your wallet, then verify ownership with a free signature (not a transaction) to unlock the Employee salary view.</p>
   </section>
 
   <section id="demo" class="panel demo">
@@ -161,7 +161,8 @@
         <li><code>ConfidentialPayroll.sol</code> against official <code>@fhevm/solidity@0.14.9</code> (<code>ZamaBscConfig</code> family) — compiles</li>
         <li><code>VeilLedgerRegistry.sol</code> — 13 Foundry tests passing, BSC-testnet deploy script</li>
         <li>SHA-256 commitments + claim hashes in this page (WebCrypto)</li>
-        <li>Connect Wallet (EIP-1193) to BSC testnet: real balance + live <code>owner()</code> read from the deployed Registry</li></ul></div>
+        <li>Connect Wallet (EIP-1193) to BSC testnet: real balance + live <code>owner()</code> read from the deployed Registry</li>
+        <li>Ownership verification: <code>personal_sign</code> + signer recovery via the <code>ecrecover</code> precompile — Employee view unlocks only on a match</li></ul></div>
       <div class="card"><h3>🧪 Simulated in this demo</h3><ul>
         <li>Ciphertext handles &amp; the FHE flow animation (labelled in-page)</li>
         <li>Decryption per perspective (wallet connect is real; relayer decrypt not wired yet)</li>

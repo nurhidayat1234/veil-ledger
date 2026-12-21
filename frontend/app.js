@@ -16,6 +16,7 @@ const PEOPLE = [
 let state = null;
 let view = "public";
 let meIndex = 0;
+let walletAccount = null;
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toLocaleString("en-US");
@@ -58,9 +59,18 @@ async function newBatch() {
   runFheViz();
 }
 
+// Ownership verification state (set by the wallet section below). The
+// Employee view stays locked until the connected wallet proves ownership
+// by signing a message whose recovered signer matches the account.
+let verifiedAddress = null;
+let verifiedAt = null;
+const ownershipVerified = () =>
+  !!verifiedAddress && !!walletAccount
+  && verifiedAddress.toLowerCase() === walletAccount.toLowerCase();
+
 function canSee(i) {
   if (view === "employer") return true;
-  if (view === "employee") return i === meIndex;
+  if (view === "employee") return ownershipVerified() && i === meIndex;
   if (view === "bank") {
     if (state.auditorGranted) return true;               // company auditor: this batch
     return state.incomeProofShared && i === meIndex;     // bank/KPR/tax: one person only
@@ -80,7 +90,13 @@ const NOTES = {
 };
 
 function render() {
-  $("viewNote").innerHTML = NOTES[view];
+  $("viewNote").innerHTML = (view === "employee" && !ownershipVerified())
+    ? "🔒 <strong>Employee view locked.</strong> Connecting a wallet is not enough — connect your wallet "
+      + "(top right), then click <strong>Verify ownership</strong> and sign the free message (not a transaction, "
+      + "no funds move). Your salary opens only when the recovered signer matches your connected address. "
+      + "In production the employer also registers each employee's address in the contract, so only the "
+      + "registered recipient can ever decrypt."
+    : NOTES[view];
   $("employeePicker").hidden = !(view === "employee" || view === "bank");
   $("auditorBar").hidden = view !== "bank";
   $("auditorStatus").innerHTML =
@@ -100,7 +116,7 @@ function render() {
     const amt = (v) => see ? fmt(v) + " USDT" : '<span class="hidden-amt">••••••</span>';
     const claim = e.claimed
       ? '<span class="claimed">✓ claimed</span>'
-      : (view === "employee" && i === meIndex
+      : (view === "employee" && i === meIndex && ownershipVerified()
           ? '<button class="btn btn-small claim-btn" data-claim="' + i + '">Claim salary + THR</button>'
           : '<span class="dim">pending</span>');
     return "<tr" + ((view === "employee" || view === "bank") && i === meIndex ? ' class="is-me"' : "") + ">"
@@ -172,7 +188,6 @@ const BSC_TESTNET = {
 const REGISTRY = "0x2151aa33a663315b08A1Ca9f4e1d5b276dcf11AC";
 const PAYROLL = "0x1963A14Bf10d9A869c9622d3944adf3F06f8752A";
 const EXPLORER = "https://testnet.bscscan.com/address/";
-let walletAccount = null;
 
 const shortAddr = (a) => a.slice(0, 6) + "…" + a.slice(-4);
 
@@ -244,8 +259,12 @@ async function refreshWalletInfo() {
       + balanceLine + ownerLine
       + "<p>Deployed contracts: <a href='" + EXPLORER + REGISTRY + "' target='_blank' rel='noopener'>VeilLedgerRegistry " + shortAddr(REGISTRY) + "</a>"
       + " · <a href='" + EXPLORER + PAYROLL + "' target='_blank' rel='noopener'>ConfidentialPayroll " + shortAddr(PAYROLL) + "</a> (testnet.bscscan.com)</p>"
-      + "<p class='muted small'>Read-only connection: no transaction sent, no signature requested. "
-      + "FHE encryption/decryption in the demo above is still a labelled simulation until the Zama relayer is wired.</p>",
+      + verifySectionHtml(onBsc)
+      + "<p class='muted small'>Connecting alone does not prove you are the salary recipient. "
+      + "Ownership verification signs a free message (not a transaction, no funds move) and this page recovers "
+      + "the signer address and compares it with your account. In production the employer registers each "
+      + "employee's address in the contract. FHE encryption/decryption in the demo is still a labelled "
+      + "simulation until the Zama relayer is wired.</p>",
       !onBsc);
   } catch (_) {
     walletPanel("<h3>Wallet connected</h3><p>👛 Account: <span class='mono'>" + walletAccount
@@ -286,10 +305,156 @@ async function connectWallet() {
 
 function disconnectWallet() { // local only; wallet-side permission stays with the user
   walletAccount = null;
+  verifiedAddress = null; verifiedAt = null;
   setWalletUI();
+  render();
   walletPanel("<h3>Disconnected</h3><p>This page no longer shows your account. "
     + "To fully revoke access, remove this site in your wallet's connected-sites settings.</p>");
 }
+
+// ---- Ownership verification (REAL: personal_sign + ecrecover) ----
+// The connected account signs a structured message; this page hashes it the
+// personal_sign way (keccak256 of "\x19Ethereum Signed Message:\n" + len +
+// message), recovers the signer via the ecrecover precompile (0x01) with an
+// eth_call, and only unlocks the Employee view when the recovered address
+// equals the connected account. No transaction, no funds move.
+function verifySectionHtml(onBsc) {
+  if (ownershipVerified()) {
+    return "<p class='verify-ok'>✅ <strong>Ownership verified</strong> — <span class='mono'>"
+      + verifiedAddress + "</span> · " + verifiedAt
+      + ". The Employee view below is unlocked for this wallet.</p>";
+  }
+  if (!onBsc) return "<p>🔒 Ownership not verified yet — switch to BSC Testnet (97) first.</p>";
+  return "<p>🔒 Ownership not verified yet — the Employee salary view stays locked.</p>"
+    + "<p><button id='verifyBtn' class='btn btn-primary btn-small' type='button'>✍️ Verify ownership (sign free message)</button></p>"
+    + "<p id='verifyStatus' class='muted small'></p>";
+}
+
+// Minimal keccak256 (Keccak-f1600, rate 1088) — no external library.
+// Known vector: keccak256("") =
+// c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470
+const KECCAK_RC = [0x0000000000000001n,0x0000000000008082n,0x800000000000808an,0x8000000080008000n,
+  0x000000000000808bn,0x0000000080000001n,0x8000000080008081n,0x8000000000008009n,
+  0x000000000000008an,0x0000000000000088n,0x0000000080008009n,0x000000008000000an,
+  0x000000008000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,
+  0x8000000000008002n,0x8000000000000080n,0x000000000000800an,0x800000008000000an,
+  0x8000000080008081n,0x8000000000008080n,0x0000000080000001n,0x8000000080008008n];
+const KECCAK_ROT = [[0,36,3,41,18],[1,44,10,45,2],[62,6,43,15,61],
+  [28,55,25,21,56],[27,20,39,8,14]]; // rotation offsets r[x][y]
+const MASK64 = (1n << 64n) - 1n;
+const rotl64 = (x, n) => n === 0 ? x : ((x << BigInt(n)) | (x >> BigInt(64 - n))) & MASK64;
+
+function keccakF1600(a) {
+  for (let round = 0; round < 24; round++) {
+    const c = [], d = [];
+    for (let x = 0; x < 5; x++) c[x] = a[x] ^ a[x + 5] ^ a[x + 10] ^ a[x + 15] ^ a[x + 20];
+    for (let x = 0; x < 5; x++) d[x] = c[(x + 4) % 5] ^ rotl64(c[(x + 1) % 5], 1);
+    for (let i = 0; i < 25; i++) a[i] ^= d[i % 5];
+    const b = new Array(25);
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
+      // rho + pi: B[y][2x+3y] = rot(A[x][y], r[x][y]); lane index = x + 5y
+      b[y + 5 * ((2 * x + 3 * y) % 5)] = rotl64(a[x + 5 * y], KECCAK_ROT[x][y]);
+    }
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
+      const i = x + 5 * y;
+      a[i] = b[i] ^ (~b[(x + 1) % 5 + 5 * y] & b[(x + 2) % 5 + 5 * y]);
+      a[i] &= MASK64;
+    }
+    a[0] ^= KECCAK_RC[round];
+  }
+}
+
+function keccak256(bytes) {
+  const rate = 136; // bytes, for 256-bit output
+  const a = new Array(25).fill(0n);
+  const padded = [...bytes, 0x01];
+  while (padded.length % rate !== rate - 1) padded.push(0);
+  padded.push(0x80);
+  for (let off = 0; off < padded.length; off += rate) {
+    for (let i = 0; i < rate; i++) {
+      a[i >> 3] ^= BigInt(padded[off + i]) << BigInt(8 * (i & 7));
+    }
+    keccakF1600(a);
+  }
+  const out = [];
+  for (let i = 0; i < 32; i++) out.push(Number((a[i >> 3] >> BigInt(8 * (i & 7))) & 0xffn));
+  return out;
+}
+const bytesToHex = (bs) => bs.map((x) => x.toString(16).padStart(2, "0")).join("");
+
+async function recoverSigner(message, signature) {
+  const msgBytes = new TextEncoder().encode(message);
+  const prefix = new TextEncoder().encode("\x19Ethereum Signed Message:\n" + msgBytes.length);
+  const hashHex = bytesToHex(keccak256([...prefix, ...msgBytes]));
+  const sig = signature.replace(/^0x/, "");
+  const r = sig.slice(0, 64), s = sig.slice(64, 128);
+  let v = parseInt(sig.slice(128, 130), 16);
+  if (v < 27) v += 27;
+  const data = "0x" + hashHex + v.toString(16).padStart(64, "0") + r + s;
+  const call = { to: "0x0000000000000000000000000000000000000001", data };
+  let res = null;
+  try { // via the wallet's provider first
+    res = await window.ethereum.request({ method: "eth_call", params: [call, "latest"] });
+  } catch (_) { res = null; }
+  if (!res || res === "0x") { // fall back to the public BSC testnet RPC
+    const resp = await fetch(BSC_TESTNET.rpcUrls[0], {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [call, "latest"] }),
+    });
+    const json = await resp.json();
+    res = json && json.result;
+  }
+  if (!res || res === "0x" || res.length < 42) return null;
+  return "0x" + res.slice(-40);
+}
+
+async function verifyOwnership() {
+  const status = (t) => { const el = $("verifyStatus"); if (el) el.textContent = t; };
+  if (!walletAccount || !window.ethereum) return;
+  const nonce = bytesToHex([...crypto.getRandomValues(new Uint8Array(16))]);
+  const issuedAt = new Date().toISOString();
+  const message = [
+    "VeilLedger — verify wallet ownership",
+    "",
+    "I am proving that I control this wallet so the Employee salary view can open.",
+    "This is a free signature only: it is NOT a transaction and moves no funds.",
+    "",
+    "Address: " + walletAccount,
+    "Chain: BNB Smart Chain Testnet (97)",
+    "Nonce: " + nonce,
+    "Issued at: " + issuedAt,
+  ].join("\n");
+  status("Waiting for your signature in the wallet…");
+  let signature;
+  try {
+    signature = await window.ethereum.request({
+      method: "personal_sign", params: [message, walletAccount] });
+  } catch (e) {
+    status("Signature declined — nothing was signed, the Employee view stays locked.");
+    return;
+  }
+  status("Signature received — recovering the signer address to check it really matches…");
+  let recovered = null;
+  try { recovered = await recoverSigner(message, signature); } catch (_) { recovered = null; }
+  if (recovered && recovered.toLowerCase() === walletAccount.toLowerCase()) {
+    verifiedAddress = walletAccount;
+    verifiedAt = new Date().toLocaleString();
+    await refreshWalletInfo();
+    render();
+    document.querySelector('[data-view="employee"]').click();
+  } else {
+    verifiedAddress = null; verifiedAt = null;
+    status("⚠️ Verification failed: the signature does not match the connected account"
+      + (recovered ? " (recovered signer " + shortAddr(recovered) + ")" : "")
+      + ". The Employee view stays locked.");
+    render();
+  }
+}
+
+// The verify button is re-rendered inside the wallet panel — delegate clicks.
+$("walletPanel").addEventListener("click", (e) => {
+  if (e.target && e.target.id === "verifyBtn") verifyOwnership();
+});
 
 $("connectBtn").addEventListener("click", () => {
   if (walletAccount) refreshWalletInfo(); else connectWallet();
@@ -299,7 +464,9 @@ $("disconnectBtn").addEventListener("click", disconnectWallet);
 if (window.ethereum && window.ethereum.on) {
   window.ethereum.on("accountsChanged", (accounts) => {
     walletAccount = accounts && accounts.length ? accounts[0] : null;
+    if (!ownershipVerified()) { verifiedAddress = null; verifiedAt = null; }
     setWalletUI();
+    render();
     if (walletAccount) refreshWalletInfo();
     else walletPanel("<h3>Wallet locked or disconnected</h3><p>Click Connect Wallet to reconnect.</p>", true);
   });
