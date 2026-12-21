@@ -944,6 +944,8 @@ $("fheDecryptBtn").addEventListener("click", async () => {
     syncHeights();
   }
   if ($("pagerPrev")) $("pagerPrev").addEventListener("click", () => show(cur - 1));
+  const capVerify = $("capVerify");
+  if (capVerify) capVerify.addEventListener("click", () => { const c = $("connectBtn"); if (c) c.click(); });
   const brandHome = $("brandHome");
   if (brandHome) brandHome.addEventListener("click", () => show(0));
   if ($("pagerNext")) $("pagerNext").addEventListener("click", () => show(cur + 1));
