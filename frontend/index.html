@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VeilLedger — Confidential Payroll for BNB Chain teams</title>
 <meta name="description" content="Confidential payroll & invoice escrow powered by Zama FHEVM. Salaries stay encrypted on-chain; only the employee, employer and a granted auditor can decrypt.">
-<link rel="stylesheet" href="style.css?v=20261221d">
+<link rel="stylesheet" href="style.css?v=20261221e">
 </head>
 <body>
 <div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
@@ -32,7 +32,8 @@
       makes you a target: scams, social pressure, coworkers comparing pay. Reveal it only when <em>you</em> choose:
       one-click proof of income for a bank mortgage (KPR) or tax report (NPWP), without exposing your whole history.</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="#demo">Try the demo</a>
+      <button class="btn btn-primary" type="button" onclick="document.getElementById('connectBtn').click()">🔗 Connect Wallet</button>
+      <a class="btn btn-ghost" href="#demo">Try the demo ↓</a>
       <a class="btn btn-ghost" href="#privacy">How privacy works</a>
     </div>
     <div class="hero-stats">
@@ -40,6 +41,25 @@
       <div><strong>0</strong><span>plaintext amounts on-chain</span></div>
       <div><strong>4</strong><span>points of view below</span></div>
       <div><strong>BSC testnet · 97</strong><span>FHEVM + registry, one chain</span></div>
+    </div>
+    <div class="mockup" aria-hidden="true">
+      <div class="mock-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="mock-url">veil-ledger · December payroll</span></div>
+      <div class="mock-body">
+        <div class="mock-side"><strong>VeilLedger</strong><span class="on">Payroll</span><span>Employees</span><span>Auditor grants</span><span>Settings</span></div>
+        <div class="mock-main">
+          <div class="mock-row head"><span>Employee</span><span>Salary</span><span>THR</span><span>Status</span></div>
+          <div class="mock-row"><span>👤 A. Pratama</span><span class="cipher">euint64 · 0x8f3a…</span><span class="cipher">0x41bc…</span><span class="pill-ok">Encrypted</span></div>
+          <div class="mock-row"><span>👤 S. Rahma</span><span class="cipher">euint64 · 0x77d1…</span><span class="cipher">0x9e02…</span><span class="pill-ok">Encrypted</span></div>
+          <div class="mock-row"><span>👤 B. Saputra</span><span class="cipher">euint64 · 0xc510…</span><span class="cipher">0x2aa8…</span><span class="pill-ok">Encrypted</span></div>
+          <div class="mock-total"><span>Batch total — computed on ciphertexts</span><strong class="cipher">FHE.add → 0x5d9f…</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="trust-strip">
+      <span>⛓ Contracts deployed on <strong>BSC Testnet · 97</strong></span>
+      <span>🔐 Powered by <strong>Zama FHEVM</strong></span>
+      <span>🏦 Selective disclosure for <strong>KPR &amp; NPWP</strong></span>
+      <span>🇮🇩 Built for <strong>SEA remote teams</strong></span>
     </div>
     <div id="walletPanel" class="wallet-panel" aria-live="polite" hidden></div>
     <p class="muted small wallet-hint">Connect your wallet, then verify ownership with a free signature (not a transaction) to unlock the Employee salary view.</p>
@@ -102,6 +122,16 @@
       </div>
       <code class="mono hash" id="commitmentHash">computing…</code>
       <div class="commit-meta mono" id="commitMeta"></div>
+    </div>
+  </section>
+
+  <section class="panel steps">
+    <h2>How it works</h2>
+    <p class="section-sub">Three steps. The amounts never become plaintext on-chain.</p>
+    <div class="grid-3">
+      <article class="card step"><span class="step-num">1</span><h3>Employer encrypts</h3><p>Salary + THR are encrypted in the browser with Zama FHEVM and sent with an input proof. The chain only ever sees ciphertext.</p></article>
+      <article class="card step"><span class="step-num">2</span><h3>Contract computes blind</h3><p><code>ConfidentialPayroll.sol</code> adds balances and batch totals on ciphertexts with <code>FHE.add</code> — totals are verifiable, amounts stay unreadable.</p></article>
+      <article class="card step"><span class="step-num">3</span><h3>Employee reveals, selectively</h3><p>Only the employee decrypts their own pay. One click shares proof of income with a bank or tax office — nothing else.</p></article>
     </div>
   </section>
 
@@ -177,6 +207,6 @@
   <span class="muted">Demo data is fictional. No real funds, no mainnet.</span>
 </footer>
 
-<script src="app.js?v=20261221d"></script>
+<script src="app.js?v=20261221e"></script>
 </body>
 </html>
