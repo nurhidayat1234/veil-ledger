@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VeilLedger — Confidential Payroll for BNB Chain teams</title>
 <meta name="description" content="Confidential payroll & invoice escrow powered by Zama FHEVM. Salaries stay encrypted on-chain; only the employee, employer and a granted auditor can decrypt.">
-<link rel="stylesheet" href="style.css?v=20261221f">
+<link rel="stylesheet" href="style.css?v=20261221g">
 </head>
 <body>
 <div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
@@ -13,7 +13,7 @@
 <header class="nav">
   <div class="brand"><span class="veil-mark" aria-hidden="true"></span> Veil<span class="accent">Ledger</span></div>
   <nav class="nav-links">
-    <a href="#demo">Live demo</a><a href="#privacy">Privacy model</a><a href="#architecture">Architecture</a>
+    <a href="#demo">Live demo</a><a href="#agent">AI agent</a><a href="#privacy">Privacy model</a><a href="#architecture">Architecture</a>
   </nav>
   <span class="badge badge-track">Zama FHEVM track</span>
   <div class="wallet-box">
@@ -124,6 +124,51 @@
     </div>
   </section>
 
+  <section id="agent" class="panel agent">
+    <div class="agent-head">
+      <div>
+        <p class="eyebrow">🤖 AI Payroll Agent <span class="sim-tag">rule-based agent · runs in your browser</span></p>
+        <h2>An agent that prepares payroll<br>without ever seeing a salary.</h2>
+        <p class="section-sub">The agent checks the monthly roster for anomalies, builds the encrypted batch,
+          and then <strong>stops</strong>. It never holds funds and never executes on its own —
+          a human makes the final call. It works only on ciphertext commitments and rule metadata
+          (registered address? change band? duplicate?), never on plaintext amounts.</p>
+      </div>
+      <button id="agentRunBtn" class="btn btn-primary" type="button">▶ Run agent</button>
+    </div>
+    <div class="agent-grid">
+      <div class="agent-card">
+        <h3>Agent decision log</h3>
+        <ol id="agentLog" class="agent-log" aria-live="polite">
+          <li class="agent-idle">Idle. Press <strong>Run agent</strong> — it will inspect this month's proposed roster (6 entries, amounts already encrypted by the employer app).</li>
+        </ol>
+      </div>
+      <div class="agent-card">
+        <h3>Findings</h3>
+        <div id="agentFindings"><p class="muted">No run yet.</p></div>
+        <h3 class="agent-summary-h">Batch summary</h3>
+        <div id="agentSummary"><p class="muted">—</p></div>
+      </div>
+    </div>
+    <div id="agentGate" class="agent-gate" hidden>
+      <div>
+        <h3>✋ Human approval gate</h3>
+        <p class="muted">The agent has prepared a cleaned batch and stopped. Approving marks it ready for
+          on-chain execution by the employer — this demo sends <strong>no transaction</strong> from your wallet.
+          Rejecting cancels the batch and the agent records why.</p>
+      </div>
+      <div class="agent-gate-btns">
+        <button id="agentApproveBtn" class="btn btn-primary" type="button">✅ Approve cleaned batch</button>
+        <button id="agentRejectBtn" class="btn btn-ghost" type="button">✖ Reject batch</button>
+      </div>
+    </div>
+    <div id="agentStatus" aria-live="polite"></div>
+    <p class="muted small">Honest scope: this is a deterministic <strong>rule-based agent</strong> running locally on fictional
+      demo metadata — not an LLM, and it cannot move funds. In production the same checks run against the
+      employer's registered-address list and change-band flags computed before encryption, so amounts stay
+      FHE ciphertexts end to end.</p>
+  </section>
+
   <section class="panel steps">
     <h2>How it works</h2>
     <p class="section-sub">Three steps. The amounts never become plaintext on-chain.</p>
@@ -192,10 +237,12 @@
         <li><code>VeilLedgerRegistry.sol</code> — 13 Foundry tests passing, BSC-testnet deploy script</li>
         <li>SHA-256 commitments + claim hashes in this page (WebCrypto)</li>
         <li>Connect Wallet (EIP-1193) + explicit <strong>Switch to BSC Testnet</strong> button (adds chain 97 if missing): real balance + live <code>owner()</code> read from the deployed Registry</li>
+        <li>AI payroll agent: deterministic rule checks (unregistered address, unusual change band, duplicate entry, double batch) + real SHA-256 batch commitment, human approval gate</li>
         <li>Ownership verification: <code>personal_sign</code> + signer recovery via the <code>ecrecover</code> precompile — Employee view unlocks only on a match</li></ul></div>
       <div class="card"><h3>🧪 Simulated in this demo</h3><ul>
         <li>Ciphertext handles &amp; the FHE flow animation (labelled in-page)</li>
         <li>Decryption per perspective (wallet connect is real; relayer decrypt not wired yet)</li>
+        <li>Agent execution step (approve = ready-to-execute status only; no transaction is sent)</li>
         <li>Sample payroll data — fictional people, fictional salaries</li></ul></div>
     </div>
   </section>
@@ -206,6 +253,6 @@
   <span class="muted">Demo data is fictional. No real funds, no mainnet.</span>
 </footer>
 
-<script src="app.js?v=20261221f"></script>
+<script src="app.js?v=20261221g"></script>
 </body>
 </html>

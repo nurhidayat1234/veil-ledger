@@ -13,6 +13,7 @@ Confidentiality is essential to the product, not a feature toggle.
 | Employer | ✅ own batch | ✅ own batch | Own team | ✅ |
 | Bank / KPR / tax viewer | ✅ one employee, one batch, employee-granted | ❌ | That employee | ✅ |
 | Company auditor | ✅ one employer-granted batch | ✅ that batch | That batch | ✅ |
+| AI payroll agent | ❌ commitments + rule metadata only | ❌ | Roster names/addresses in app only | ✅ |
 
 ## How each guarantee is enforced
 
@@ -30,6 +31,16 @@ Confidentiality is essential to the product, not a feature toggle.
   settled exactly once (`ClaimAlreadyMarked` on reuse, claims capped at employee count).
 - **Claims reveal nothing.** A claim hash binds batch + employee + amount off-chain; on-chain
   it is an opaque `bytes32`.
+
+## AI payroll agent
+
+- The agent prepares batches and flags anomalies (unregistered recipient, unusual change
+  band, duplicates, double batch) using **only ciphertext commitments and rule metadata** —
+  never plaintext amounts. The change band is computed by the employer app before encryption.
+- The agent **holds no funds and cannot execute**. Every batch stops at a human approval
+  gate; approve/reject is recorded in the decision log.
+- Honest scope: the demo agent is a deterministic **rule-based agent** in the browser on
+  fictional metadata, not an LLM. Approving in the demo sends no transaction.
 
 ## Threats addressed
 

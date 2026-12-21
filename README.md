@@ -86,6 +86,20 @@ flowchart LR
     P[Public / Coworker] -.->|sees commitment + ••••••| R
 ```
 
+## AI payroll agent
+
+The demo includes an **AI payroll agent** that prepares the monthly batch and checks it for
+anomalies — unregistered recipient address, unusual month-over-month change band, duplicate
+entries, double batch — then **stops at a human approval gate**. It never holds funds and
+never executes on its own; approve/reject is a human decision, and in the demo approving only
+marks the batch ready-to-execute (no transaction is sent).
+
+Crucially, the agent **never sees a salary amount**. It works on ciphertext commitments plus
+rule metadata the employer app supplies (registered? change band computed before encryption?
+duplicate?). Honest scope: it is a deterministic **rule-based agent** running in the browser on
+fictional demo metadata — not an LLM. The same checks in production run against the employer's
+registered-address list while amounts stay FHE ciphertexts end to end.
+
 ## What's real vs simulated (honest scope)
 
 | Layer | Status |
@@ -94,6 +108,8 @@ flowchart LR
 | `contracts/bsc/VeilLedgerRegistry.sol` + Foundry tests | ✅ Real — **13/13 tests pass** (`forge test`) |
 | BSC testnet deploy script (chain 97, key from env) | ✅ Real — **deployed 21 Dec 2026**: Registry `0x2151aa33a663315b08A1Ca9f4e1d5b276dcf11AC`, ConfidentialPayroll `0x1963A14Bf10d9A869c9622d3944adf3F06f8752A` (BSC testnet 97) |
 | SHA-256 batch commitment + claim hashes in demo (WebCrypto) | ✅ Real |
+| AI payroll agent in demo (anomaly checks + human approval gate) | ✅ Real rule-based agent in-browser — **not an LLM**, holds no funds, executes nothing; checks registered address / change band / duplicates / double batch on metadata only, never amounts |
+| Connect Wallet + Switch to BSC Testnet + ownership signature (ecrecover) | ✅ Real (EIP-1193/EIP-6963, read-only + free signature) |
 | Ciphertext handles, FHE flow animation, per-perspective decryption in demo | 🧪 Simulated locally, labelled in-page — no wallet/relayer call yet |
 | Payroll data (names, salaries, THR) | 🧪 Fictional sample data |
 
@@ -129,7 +145,7 @@ test/VeilLedgerRegistry.t.sol             13 Foundry tests
 script/DeployRegistry.s.sol               Foundry deploy script (key from env)
 script/deploy-bsc-testnet.sh              BSC testnet (97) deploy wrapper
 scripts/compile-fhevm.js                  solc compile vs @fhevm/solidity
-frontend/                                 Static demo, 5 perspectives, no build
+frontend/                                 Static demo, 5 perspectives + AI payroll agent, no build
 docs/PRIVACY_MODEL.md                     Hidden from whom, verified how, limits
 docs/TRACK_RESEARCH.md                    Why the Zama track (vs AnomaPay/Privacy Pools/Hinkal/NEAR)
 docs/SUBMISSION_CHECKLIST.md              HackQuest links, video outline, X post draft

@@ -176,3 +176,48 @@ footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
 .table-wrap{max-width:100%}
 #demo{min-width:0}
 body{overflow-x:hidden}
+
+/* AI Payroll Agent */
+#agent{background:linear-gradient(180deg,#fbfaff,#fff);border:1px solid #ddd0fb;border-radius:36px;
+  padding:clamp(1.6rem,4vw,3rem);margin-top:1.4rem}
+.agent-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1.5rem;flex-wrap:wrap}
+.agent-head h2{margin:.4rem 0 .8rem}
+.agent-head .section-sub{max-width:68ch;margin-bottom:0}
+#agentRunBtn{font-size:1.05rem;padding:.95rem 2.1rem}
+#agentRunBtn:disabled{opacity:.55;cursor:wait;transform:none}
+.agent-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:1.4rem;margin-top:1.8rem}
+.agent-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.5rem 1.7rem;
+  box-shadow:0 10px 30px rgba(22,22,60,.06)}
+.agent-card h3{margin:.1rem 0 .9rem}
+.agent-summary-h{margin-top:1.4rem!important}
+.agent-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.55rem}
+.agent-log li{background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;
+  padding:.7rem 1rem;font-size:.95rem;opacity:0;transform:translateY(6px);
+  transition:opacity .35s ease,transform .35s ease}
+.agent-log li.on{opacity:1;transform:none}
+.agent-log li.agent-idle{opacity:1;transform:none;color:var(--muted)}
+.agent-log .step-tag{font-weight:800;color:var(--violet);margin-right:.4rem}
+.agent-log li.warn{background:#fffaf0;border-color:#ecd27a}
+.agent-log li.bad{background:#fdf2f2;border-color:#f3c2c2}
+.agent-log li.good{background:var(--green-bg);border-color:#9fdcc4}
+.finding{border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;margin-bottom:.7rem;font-size:.95rem}
+.finding.warn{background:#fffaf0;border-color:#ecd27a}
+.finding.bad{background:#fdf2f2;border-color:#f3c2c2}
+.finding.info{background:#f3efff;border-color:#ddd0fb}
+.finding strong{display:block;margin-bottom:.2rem}
+.agent-summary-table{width:100%;min-width:0;font-size:.95rem}
+.agent-summary-table td{padding:.45rem .2rem;border-bottom:1px solid var(--line)}
+.agent-summary-table td:last-child{text-align:right;font-weight:800}
+.agent-gate{margin-top:1.4rem;background:#fff;border:2px solid #c9b8f7;border-radius:var(--radius);
+  padding:1.5rem 1.7rem;display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap;
+  box-shadow:var(--shadow)}
+.agent-gate h3{margin:.1rem 0 .5rem}
+.agent-gate p{max-width:62ch;margin:0}
+.agent-gate-btns{display:flex;gap:.8rem;flex-wrap:wrap}
+#agentStatus{margin-top:1.2rem}
+.agent-result{border-radius:var(--radius);padding:1.4rem 1.7rem;border:1.5px solid var(--line);background:#fff}
+.agent-result.approved{background:var(--green-bg);border-color:#9fdcc4}
+.agent-result.rejected{background:#fdf2f2;border-color:#f3c2c2}
+.agent-result h3{margin:.1rem 0 .6rem}
+@media(max-width:900px){.agent-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.agent-log li{transition:none;opacity:1;transform:none}}

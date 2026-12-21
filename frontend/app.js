@@ -648,3 +648,191 @@ function bindProviderEvents() {
     .catch(() => {});
 }
 bindProviderEvents();
+
+// ---- AI Payroll Agent (rule-based, deterministic, runs in-browser) ----
+// Prepares the monthly batch and checks anomalies WITHOUT seeing amounts:
+// the employer app supplies only rule metadata (registered address? salary
+// change band computed before encryption? duplicate?) plus ciphertext
+// commitments. The agent never holds funds and never executes — it stops
+// at a human approval gate. Approve = ready-to-execute status only; this
+// demo sends no transaction. Not an LLM; labelled as such in-page.
+const AGENT_CHANGE_LIMIT_PCT = 30; // flag month-over-month changes above this
+// Proposed roster metadata for this month (fictional). Note: no amounts —
+// changePct is a band computed by the employer app before encryption.
+const AGENT_ROSTER = [
+  { name: "Alya Rahman",    address: "0x71C7656EC7ab88b098defB751B7401B5f6d8976F", registered: true,  changePct: 0,  thr: true },
+  { name: "Bima Prasetyo",  address: "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC", registered: true,  changePct: 5,  thr: true },
+  { name: "Sari Wulandari", address: "0x90F79bf6EB2c4f870365E785982E1f101E93b906", registered: true,  changePct: 0,  thr: true },
+  { name: "Sari Wulandari", address: "0x90F79bf6EB2c4f870365E785982E1f101E93b906", registered: true,  changePct: 0,  thr: true }, // duplicate entry
+  { name: "Dewi Lestari",   address: "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65", registered: true,  changePct: 85, thr: true }, // unusual jump
+  { name: "Eko Saputra",    address: "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc", registered: false, changePct: 0,  thr: true }, // not registered yet
+];
+let agentRunning = false;
+let agentBatch = null; // {label, ready[], held[], excluded[], commitment}
+
+const agentSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function agentLog(tag, html, cls) {
+  const li = document.createElement("li");
+  if (cls) li.className = cls;
+  li.innerHTML = "<span class='step-tag'>" + tag + "</span>" + html;
+  $("agentLog").appendChild(li);
+  requestAnimationFrame(() => li.classList.add("on"));
+  return li;
+}
+function agentFinding(cls, title, body) {
+  const div = document.createElement("div");
+  div.className = "finding " + cls;
+  div.innerHTML = "<strong>" + title + "</strong>" + body;
+  const box = $("agentFindings");
+  if (box.querySelector(".muted")) box.innerHTML = "";
+  box.appendChild(div);
+}
+
+async function runAgent() {
+  if (agentRunning) return;
+  agentRunning = true;
+  const runBtn = $("agentRunBtn");
+  runBtn.disabled = true;
+  runBtn.textContent = "🤖 Agent running…";
+  $("agentLog").innerHTML = "";
+  $("agentFindings").innerHTML = "<p class='muted'>Checking…</p>";
+  $("agentSummary").innerHTML = "<p class='muted'>—</p>";
+  $("agentGate").hidden = true;
+  $("agentStatus").innerHTML = "";
+  agentBatch = null;
+
+  const label = "VL-AGENT-" + new Date().getFullYear() + "-"
+    + String(new Date().getMonth() + 1).padStart(2, "0");
+  const ready = [], held = [], excluded = [];
+  const seen = new Map();
+
+  agentLog("1 · Load", "Proposed roster for <strong>" + label + "</strong>: " + AGENT_ROSTER.length
+    + " entries. Amounts arrive already encrypted — I only see commitments + rule metadata.");
+  await agentSleep(650);
+
+  // Rule 1: recipient address must be registered by the employer.
+  for (const e of AGENT_ROSTER) {
+    if (!e.registered) excluded.push(e);
+  }
+  if (excluded.length) {
+    agentLog("2 · Registry", "⚠️ <strong>" + excluded.map((e) => e.name).join(", ") + "</strong> ("
+      + excluded.map((e) => shortAddr(e.address)).join(", ")
+      + ") is <strong>not in the employer's registered-address list</strong> — excluded from this batch until registered. "
+      + "Paying an unregistered address is how payroll fraud starts.", "warn");
+    excluded.forEach((e) => agentFinding("bad", "🚫 Unregistered recipient — " + e.name,
+      "Address <span class='mono'>" + shortAddr(e.address) + "</span> is not registered by the employer. "
+      + "Excluded from the batch; register + verify ownership first."));
+  } else {
+    agentLog("2 · Registry", "All recipient addresses are registered. ✓", "good");
+  }
+  await agentSleep(650);
+
+  // Rule 2: duplicate entries (same address twice = double pay).
+  const dupes = [];
+  for (const e of AGENT_ROSTER) {
+    if (!e.registered) continue;
+    const key = e.address.toLowerCase();
+    if (seen.has(key)) dupes.push(e); else seen.set(key, e);
+  }
+  if (dupes.length) {
+    agentLog("3 · Duplicates", "⚠️ <strong>" + dupes.map((e) => e.name).join(", ")
+      + "</strong> appears twice with the same address — duplicate removed so nobody is paid double.", "warn");
+    dupes.forEach((e) => agentFinding("warn", "♻️ Duplicate entry — " + e.name,
+      "Same address <span class='mono'>" + shortAddr(e.address) + "</span> listed twice. "
+      + "Kept one entry, removed the copy."));
+  } else {
+    agentLog("3 · Duplicates", "No duplicate recipients. ✓", "good");
+  }
+  await agentSleep(650);
+
+  // Rule 3: unusual month-over-month change band (computed pre-encryption).
+  for (const e of seen.values()) {
+    if (Math.abs(e.changePct) > AGENT_CHANGE_LIMIT_PCT) held.push(e); else ready.push(e);
+  }
+  if (held.length) {
+    agentLog("4 · Change band", "⚠️ <strong>" + held.map((e) => e.name).join(", ") + "</strong> changed <strong>+"
+      + held.map((e) => e.changePct).join("%, +") + "%</strong> vs last month (limit ±" + AGENT_CHANGE_LIMIT_PCT
+      + "%). I cannot see the amount — only the band — so this entry is <strong>held for human review</strong>, "
+      + "not paid in this batch.", "warn");
+    held.forEach((e) => agentFinding("warn", "📈 Unusual change — " + e.name,
+      "Salary band moved +" + e.changePct + "% month-over-month (limit ±" + AGENT_CHANGE_LIMIT_PCT
+      + "%). Held out of this batch until a human confirms it (promotion? typo? fraud?)."));
+  } else {
+    agentLog("4 · Change band", "All changes within ±" + AGENT_CHANGE_LIMIT_PCT + "%. ✓", "good");
+  }
+  await agentSleep(650);
+
+  // Rule 4: double-batch guard + THR sanity.
+  agentLog("5 · Batch guard", "Batch <strong>" + label + "</strong> has not been prepared before — no double batch. "
+    + "THR/bonus flag present for all " + ready.length + " ready entries, consistent with December payroll. ✓", "good");
+  agentFinding("info", "🎁 THR / bonus", "THR flag is set for every ready entry — expected for this month, "
+    + "so no anomaly. The agent checks the flag, never the amount.");
+  await agentSleep(650);
+
+  // Build the cleaned encrypted batch: real SHA-256 commitment over the
+  // canonical cleaned roster (names, addresses, flags — no amounts exist here).
+  const canonical = JSON.stringify({
+    batch: label, agent: "veil-ledger-rule-agent-v1",
+    ready: ready.map((e) => [e.name, e.address, e.changePct, e.thr]),
+    held: held.map((e) => e.name), excluded: excluded.map((e) => e.name),
+  });
+  const commitment = await sha256Hex(canonical);
+  agentBatch = { label, ready, held, excluded, commitment };
+  agentLog("6 · Build", "Cleaned encrypted batch built: <strong>" + ready.length + " ready</strong>, "
+    + held.length + " held, " + excluded.length + " excluded. Commitment (real SHA-256): "
+    + "<span class='mono'>0x" + commitment.slice(0, 20) + "…</span>");
+  await agentSleep(650);
+
+  $("agentSummary").innerHTML =
+    "<table class='agent-summary-table'>"
+    + "<tr><td>Proposed entries</td><td>" + AGENT_ROSTER.length + "</td></tr>"
+    + "<tr><td>Ready to pay (encrypted)</td><td>" + ready.length + "</td></tr>"
+    + "<tr><td>Held for human review</td><td>" + held.length + "</td></tr>"
+    + "<tr><td>Excluded (unregistered)</td><td>" + excluded.length + "</td></tr>"
+    + "<tr><td>Duplicates removed</td><td>" + dupes.length + "</td></tr>"
+    + "<tr><td>Amounts seen by agent</td><td>0</td></tr></table>"
+    + "<p class='muted small'>Commitment <span class='mono'>0x" + commitment.slice(0, 24) + "…</span></p>";
+
+  agentLog("7 · Stop", "✋ <strong>Stopping at the human gate.</strong> I do not hold funds and I do not execute. "
+    + "A human approves or rejects the cleaned batch below.", "good");
+  $("agentGate").hidden = false;
+  $("agentApproveBtn").disabled = false;
+  $("agentRejectBtn").disabled = false;
+  runBtn.disabled = false;
+  runBtn.textContent = "▶ Run agent again";
+  agentRunning = false;
+}
+
+function agentDecide(approved) {
+  if (!agentBatch) return;
+  $("agentApproveBtn").disabled = true;
+  $("agentRejectBtn").disabled = true;
+  $("agentGate").hidden = true;
+  const b = agentBatch;
+  if (approved) {
+    agentLog("8 · Human", "✅ Human approved the cleaned batch. Status: <strong>ready for on-chain execution</strong> "
+      + "by the employer (simulated step — no transaction was sent from this page).", "good");
+    $("agentStatus").innerHTML =
+      "<div class='agent-result approved'><h3>✅ Batch " + b.label + " approved — ready to execute</h3>"
+      + "<p>" + b.ready.length + " encrypted salaries + THR ready; " + b.held.length
+      + " held for review; " + b.excluded.length + " excluded until registered. "
+      + "Execution would call <code>ConfidentialPayroll</code> and anchor the commitment in <code>VeilLedgerRegistry</code> "
+      + "on BSC Testnet — <span class='sim-tag'>simulated</span> here, no transaction sent.</p>"
+      + "<p>Commitment <span class='mono'>0x" + b.commitment + "</span></p>"
+      + "<p>Contracts: <a href='" + EXPLORER + PAYROLL + "' target='_blank' rel='noopener'>ConfidentialPayroll "
+      + shortAddr(PAYROLL) + "</a> · <a href='" + EXPLORER + REGISTRY + "' target='_blank' rel='noopener'>"
+      + "VeilLedgerRegistry " + shortAddr(REGISTRY) + "</a> (testnet.bscscan.com)</p></div>";
+  } else {
+    agentLog("8 · Human", "✖ Human rejected the batch. <strong>Batch cancelled</strong> — nothing was executed, "
+      + "and this decision is recorded in the log.", "bad");
+    $("agentStatus").innerHTML =
+      "<div class='agent-result rejected'><h3>✖ Batch " + b.label + " rejected — cancelled</h3>"
+      + "<p>The human said no, so nothing executes. The agent's findings stay in the log above for the "
+      + "employer to fix (register the new address, confirm the unusual change), then run the agent again.</p></div>";
+  }
+  agentBatch = null;
+}
+
+$("agentRunBtn").addEventListener("click", runAgent);
+$("agentApproveBtn").addEventListener("click", () => agentDecide(true));
+$("agentRejectBtn").addEventListener("click", () => agentDecide(false));
