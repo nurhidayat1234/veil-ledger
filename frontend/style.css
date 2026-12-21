@@ -137,5 +137,6 @@ footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;paddin
 .net-dot.bad{background:var(--red);box-shadow:0 0 10px var(--red)}
 .wallet-hint{margin-top:.7rem}
 .wallet-panel .verify-ok{color:var(--green)}
+.wallet-panel .wallet-error{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.35);border-radius:8px;padding:.45rem .6rem;margin:.35rem 0}
 .wallet-panel #verifyBtn{margin:.35rem 0}
 @media(max-width:640px){.badge-track{display:none}.wallet-box{margin-left:auto}}

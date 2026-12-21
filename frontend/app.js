@@ -190,6 +190,88 @@ const REGISTRY = "0x2151aa33a663315b08A1Ca9f4e1d5b276dcf11AC";
 const PAYROLL = "0x1963A14Bf10d9A869c9622d3944adf3F06f8752A";
 const EXPLORER = "https://testnet.bscscan.com/address/";
 
+// Provider selection (EIP-6963): when several wallet extensions are
+// installed they fight over window.ethereum, and a switch request can go
+// to a different wallet than the one that connected — the popup then
+// never appears. Prefer a provider that announces itself via EIP-6963
+// and use that same provider for connect + switch + sign.
+let announcedProviders = []; // [{info:{name,rdns}, provider}]
+let selectedProvider = null;
+let selectedWalletName = null;
+let providerEventsBound = false;
+
+function providerDisplayName(p, info) {
+  if (info && info.name) return info.name;
+  if (!p) return "Unknown wallet";
+  if (p.isRabby) return "Rabby Wallet";
+  if (p.isMetaMask) return "MetaMask";
+  if (p.isCoinbaseWallet) return "Coinbase Wallet";
+  if (p.isTrust || p.isTrustWallet) return "Trust Wallet";
+  if (p.isBraveWallet) return "Brave Wallet";
+  if (p.isOKExWallet || p.isOkxWallet) return "OKX Wallet";
+  if (p.isBitKeep || p.isBitgetWallet) return "Bitget Wallet";
+  return "Browser wallet";
+}
+function ethProvider() {
+  if (selectedProvider) return selectedProvider;
+  if (announcedProviders.length) {
+    selectedProvider = announcedProviders[0].provider;
+    selectedWalletName = providerDisplayName(selectedProvider, announcedProviders[0].info);
+    return selectedProvider;
+  }
+  if (window.ethereum) {
+    selectedProvider = window.ethereum;
+    selectedWalletName = providerDisplayName(selectedProvider, null);
+    return selectedProvider;
+  }
+  return null;
+}
+const walletName = () => selectedWalletName || providerDisplayName(ethProvider(), null);
+window.addEventListener("eip6963:announceProvider", (event) => {
+  const detail = event && event.detail;
+  if (!detail || !detail.provider) return;
+  if (!announcedProviders.some((a) => a.provider === detail.provider)) {
+    announcedProviders.push({ info: detail.info || {}, provider: detail.provider });
+  }
+  // Adopt the announced provider if nothing is connected yet, so connect,
+  // switch and sign all go to the same wallet.
+  if (!walletAccount && announcedProviders.length === 1) {
+    selectedProvider = detail.provider;
+    selectedWalletName = providerDisplayName(detail.provider, detail.info);
+    bindProviderEvents();
+  }
+});
+window.dispatchEvent(new Event("eip6963:requestProvider"));
+
+// Show the wallet's real error (code + message) instead of a generic
+// "declined", so a missing popup can be diagnosed: 4001 = user rejected,
+// -32002 = another wallet request is still pending (popup waiting behind
+// the extension icon), 4902 = chain not added to the wallet yet.
+const escapeHtml = (t) => String(t).replace(/[&<>"']/g,
+  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function walletErrorHtml(e) {
+  if (!e) return "";
+  const code = (e.code !== undefined && e.code !== null) ? String(e.code) : "unknown";
+  const message = e.message ? String(e.message) : "no message from wallet";
+  let hint = "";
+  if (Number(e.code) === -32002) {
+    hint = "<p>⏳ <strong>A wallet request is already pending.</strong> The popup may be waiting "
+      + "behind your wallet extension icon in the Chrome toolbar — click that icon, approve or "
+      + "reject the pending request there, then click the button again. Also check the wallet is unlocked.</p>";
+  } else if (Number(e.code) === 4001) {
+    hint = "<p>The request was rejected in the wallet. Click the button again and approve it in the popup. "
+      + "If no popup appears, click your wallet extension icon in the Chrome toolbar.</p>";
+  } else if (Number(e.code) === 4902) {
+    hint = "<p>BSC Testnet is not added to this wallet yet. Click the button again and approve adding "
+      + "BNB Smart Chain Testnet (chain 97).</p>";
+  } else {
+    hint = "<p>If no popup appeared, click your wallet extension icon in the Chrome toolbar and check "
+      + "for a pending request or a locked wallet, then try again.</p>";
+  }
+  return "<p class='wallet-error'>Wallet error <code>" + escapeHtml(code) + "</code>: "
+    + escapeHtml(message) + "</p>" + hint;
+}
+
 const shortAddr = (a) => a.slice(0, 6) + "…" + a.slice(-4);
 
 function walletPanel(html, warn) {
@@ -245,8 +327,10 @@ async function ensureBscTestnet(eth) {
     await eth.request({ method: "wallet_switchEthereumChain",
       params: [{ chainId: BSC_TESTNET.chainId }] });
   } catch (e) {
-    if (e && e.code === 4902) { // chain not added yet — add it (wallet then switches)
+    if (e && e.code === 4902) { // chain not added yet — add it, then switch explicitly
       await eth.request({ method: "wallet_addEthereumChain", params: [BSC_TESTNET] });
+      await eth.request({ method: "wallet_switchEthereumChain",
+        params: [{ chainId: BSC_TESTNET.chainId }] });
     } else {
       throw e;
     }
@@ -257,8 +341,8 @@ async function ensureBscTestnet(eth) {
 }
 
 async function switchToBscTestnet() {
-  if (!window.ethereum) { noWalletPanel(); return; }
-  const eth = window.ethereum;
+  const eth = ethProvider();
+  if (!eth) { noWalletPanel(); return; }
   try {
     if (!walletAccount) { // switching needs an approved account first
       const accounts = await eth.request({ method: "eth_requestAccounts" });
@@ -275,16 +359,16 @@ async function switchToBscTestnet() {
     await refreshWalletInfo();
   } catch (e) {
     updateNetworkUI();
-    walletPanel("<h3>Network switch declined</h3><p>VeilLedger runs on BNB Smart Chain Testnet (chain 97), "
-      + "and your wallet stayed on its current network — nothing was signed and no funds moved. "
-      + "Click <strong>Switch to BSC Testnet</strong> and approve the switch in your wallet to continue.</p>"
+    walletPanel("<h3>Network switch did not complete</h3><p>VeilLedger runs on BNB Smart Chain Testnet (chain 97), "
+      + "and your wallet (" + escapeHtml(walletName()) + ") stayed on its current network — nothing was signed and no funds moved.</p>"
+      + walletErrorHtml(e)
       + "<p><button id='switchBtnPanel' class='btn btn-primary btn-small' type='button'>🔀 Switch to BSC Testnet</button></p>", true);
   }
 }
 
 async function refreshWalletInfo() {
-  if (!walletAccount || !window.ethereum) return;
-  const eth = window.ethereum;
+  const eth = ethProvider();
+  if (!walletAccount || !eth) return;
   try {
     const chainId = await eth.request({ method: "eth_chainId" });
     currentChainId = chainId;
@@ -310,7 +394,8 @@ async function refreshWalletInfo() {
       + (onBsc ? "Connected to BNB Smart Chain Testnet (chain 97)"
                : "Connected, but on the wrong network (chain " + parseInt(chainId, 16) + ") — please switch to BSC Testnet (97)")
       + "</h3>"
-      + "<p>👛 Account: <span class='mono'>" + walletAccount + "</span></p>"
+      + "<p>👛 Account: <span class='mono'>" + walletAccount + "</span> · Wallet: <strong>"
+      + escapeHtml(walletName()) + "</strong></p>"
       + (onBsc ? "" : "<p>⚠️ <strong>Wrong network.</strong> VeilLedger contracts live on BSC Testnet (97) — "
           + "ownership verification waits until you switch back.</p>"
           + "<p><button id='switchBtnPanel' class='btn btn-primary btn-small' type='button'>🔀 Switch to BSC Testnet</button></p>")
@@ -324,15 +409,17 @@ async function refreshWalletInfo() {
       + "employee's address in the contract. FHE encryption/decryption in the demo is still a labelled "
       + "simulation until the Zama relayer is wired.</p>",
       !onBsc);
-  } catch (_) {
+  } catch (e) {
     walletPanel("<h3>Wallet connected</h3><p>👛 Account: <span class='mono'>" + walletAccount
-      + "</span></p><p>Could not read network details right now — please check your wallet.</p>", true);
+      + "</span> · Wallet: <strong>" + escapeHtml(walletName()) + "</strong></p>"
+      + "<p>Could not read network details right now — please check your wallet.</p>"
+      + walletErrorHtml(e), true);
   }
 }
 
 async function connectWallet() {
-  if (!window.ethereum) { noWalletPanel(); return; }
-  const eth = window.ethereum;
+  const eth = ethProvider();
+  if (!eth) { noWalletPanel(); return; }
   try {
     const accounts = await eth.request({ method: "eth_requestAccounts" });
     if (!accounts || !accounts.length) {
@@ -346,15 +433,17 @@ async function connectWallet() {
       await ensureBscTestnet(eth);
     } catch (e) {
       updateNetworkUI();
-      walletPanel("<h3>Network switch declined</h3><p>VeilLedger runs on BNB Smart Chain Testnet (chain 97). "
-        + "Please approve the network switch in your wallet, or add BSC Testnet manually, then reconnect.</p>"
+      walletPanel("<h3>Network switch did not complete</h3><p>VeilLedger runs on BNB Smart Chain Testnet (chain 97). "
+        + "Your wallet (" + escapeHtml(walletName()) + ") is connected but stayed on its current network.</p>"
+        + walletErrorHtml(e)
         + "<p><button id='switchBtnPanel' class='btn btn-primary btn-small' type='button'>🔀 Switch to BSC Testnet</button></p>", true);
       return;
     }
     await refreshWalletInfo();
   } catch (e) {
-    walletPanel("<h3>Connection declined</h3><p>No problem — nothing was connected and nothing was signed. "
-      + "Click Connect Wallet whenever you are ready.</p>", true);
+    walletPanel("<h3>Connection did not complete</h3><p>Nothing was connected and nothing was signed. "
+      + "Wallet: <strong>" + escapeHtml(walletName()) + "</strong>.</p>"
+      + walletErrorHtml(e), true);
   }
 }
 
@@ -450,7 +539,7 @@ async function recoverSigner(message, signature) {
   const call = { to: "0x0000000000000000000000000000000000000001", data };
   let res = null;
   try { // via the wallet's provider first
-    res = await window.ethereum.request({ method: "eth_call", params: [call, "latest"] });
+    res = await ethProvider().request({ method: "eth_call", params: [call, "latest"] });
   } catch (_) { res = null; }
   if (!res || res === "0x") { // fall back to the public BSC testnet RPC
     const resp = await fetch(BSC_TESTNET.rpcUrls[0], {
@@ -466,7 +555,7 @@ async function recoverSigner(message, signature) {
 
 async function verifyOwnership() {
   const status = (t) => { const el = $("verifyStatus"); if (el) el.textContent = t; };
-  if (!walletAccount || !window.ethereum) return;
+  if (!walletAccount || !ethProvider()) return;
   const nonce = bytesToHex([...crypto.getRandomValues(new Uint8Array(16))]);
   const issuedAt = new Date().toISOString();
   const message = [
@@ -483,10 +572,16 @@ async function verifyOwnership() {
   status("Waiting for your signature in the wallet…");
   let signature;
   try {
-    signature = await window.ethereum.request({
+    signature = await ethProvider().request({
       method: "personal_sign", params: [message, walletAccount] });
   } catch (e) {
-    status("Signature declined — nothing was signed, the Employee view stays locked.");
+    const code = (e && e.code !== undefined) ? e.code : "unknown";
+    const msg = (e && e.message) ? e.message : "no message from wallet";
+    status("Signature did not complete (wallet error " + code + ": " + msg + ") — nothing was signed, "
+      + "the Employee view stays locked."
+      + (Number(code) === -32002
+        ? " A wallet request is already pending: click your wallet extension icon in the Chrome toolbar and approve or reject it there first."
+        : " If no popup appeared, click your wallet extension icon in the Chrome toolbar."));
     return;
   }
   status("Signature received — recovering the signer address to check it really matches…");
@@ -520,8 +615,11 @@ $("connectBtn").addEventListener("click", () => {
 });
 $("disconnectBtn").addEventListener("click", disconnectWallet);
 
-if (window.ethereum && window.ethereum.on) {
-  window.ethereum.on("accountsChanged", (accounts) => {
+function bindProviderEvents() {
+  const eth = ethProvider();
+  if (!eth || !eth.on || providerEventsBound) return;
+  providerEventsBound = true;
+  eth.on("accountsChanged", (accounts) => {
     walletAccount = accounts && accounts.length ? accounts[0] : null;
     if (!ownershipVerified()) { verifiedAddress = null; verifiedAt = null; }
     setWalletUI();
@@ -529,7 +627,7 @@ if (window.ethereum && window.ethereum.on) {
     if (walletAccount) refreshWalletInfo();
     else walletPanel("<h3>Wallet locked or disconnected</h3><p>Click Connect Wallet to reconnect.</p>", true);
   });
-  window.ethereum.on("chainChanged", (chainId) => {
+  eth.on("chainChanged", (chainId) => {
     currentChainId = chainId;
     updateNetworkUI();
     render(); // Employee view re-locks off-testnet, reopens back on 97
@@ -537,7 +635,8 @@ if (window.ethereum && window.ethereum.on) {
   });
   // Show the wallet's current network on the switch button right away,
   // even before connecting (eth_chainId needs no account approval).
-  window.ethereum.request({ method: "eth_chainId" })
+  eth.request({ method: "eth_chainId" })
     .then((chainId) => { currentChainId = chainId; updateNetworkUI(); })
     .catch(() => {});
 }
+bindProviderEvents();
