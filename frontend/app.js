@@ -327,7 +327,15 @@ async function ensureBscTestnet(eth) {
     await eth.request({ method: "wallet_switchEthereumChain",
       params: [{ chainId: BSC_TESTNET.chainId }] });
   } catch (e) {
-    if (e && e.code === 4902) { // chain not added yet — add it, then switch explicitly
+    // Chain not added yet: MetaMask returns 4902, but Rabby returns
+    // -32603 with 'Unrecognized chain ID "0x61". Try adding the chain…'.
+    // Both mean the same thing — add the chain, then switch explicitly.
+    // If adding itself fails, that add-chain error propagates and is
+    // shown with its real code + message.
+    const msg = e && e.message ? String(e.message) : "";
+    const chainMissing = e && (Number(e.code) === 4902
+      || /unrecognized chain|unknown chain|chain (?:id )?(?:is )?not (?:added|found|recognized|configured)|try adding the chain/i.test(msg));
+    if (chainMissing) {
       await eth.request({ method: "wallet_addEthereumChain", params: [BSC_TESTNET] });
       await eth.request({ method: "wallet_switchEthereumChain",
         params: [{ chainId: BSC_TESTNET.chainId }] });
